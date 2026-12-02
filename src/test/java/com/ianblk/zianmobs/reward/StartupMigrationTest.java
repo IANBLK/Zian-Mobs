@@ -61,7 +61,8 @@ class StartupMigrationTest {
     assertNotNull(j.latest(owner, "mob.review"));
     assertNotNull(j.latest(owner, "zone.done"));
     assertEquals(0, j.pruneCompleted(owner, "mob.", Long.MAX_VALUE));
-    assertEquals(3, RewardJournal.open(path).forPlayer(owner).size());
+    assertEquals(1, j.pruneCompleted(owner, "zone.", Long.MAX_VALUE));
+    assertEquals(2, RewardJournal.open(path).forPlayer(owner).size());
   }
 
   @Test void pruneRespectsTheAgeAndAFullJournalRefusesNewClaims() throws Exception {
