@@ -10,11 +10,13 @@ import java.util.*;
 public final class HumanReferences {
  public record Entry(UUID id,UUID owner,String reference,String ownerName){}
  private record State(int schema,long sequence,Map<String,Entry> entries){}
+ /** Cosmetic aliases only: past this many, the oldest are dropped (the UUID always resolves). */
+ public static final int LIMIT=5000;
  private final Path path;private final String family;private State state;
  public HumanReferences(Path path,String family)throws IOException{
   if(!family.matches("[A-Z]{2,16}"))throw new IllegalArgumentException("Familia inválida");
   this.path=path;this.family=family;
-  state=Files.exists(path)?new Gson().fromJson(Files.readString(path,StandardCharsets.UTF_8),State.class):new State(1,0,Map.of());
+  try{if(Files.exists(path)&&Files.size(path)>16*1024*1024)throw new IOException("Índice de referencias demasiado grande; archivo conservado");state=Files.exists(path)?new Gson().fromJson(Files.readString(path,StandardCharsets.UTF_8),State.class):new State(1,0,Map.of());}catch(JsonParseException error){throw new IOException("Índice de referencias inválido; archivo conservado",error);}
   if(state==null||state.schema()!=1||state.sequence()<0||state.entries()==null)throw new IOException("Índice de referencias inválido; archivo conservado");
   var seen=new HashSet<String>();for(var row:state.entries().entrySet()){var e=row.getValue();if(e==null||e.id()==null||e.owner()==null||e.reference()==null||!row.getKey().equals(e.id().toString())||!e.reference().matches("[A-Z]{2,16}-[A-Z0-9_]{1,24}-[0-9]{4,20}")||!e.reference().startsWith(family+"-")||Long.parseLong(e.reference().substring(e.reference().lastIndexOf('-')+1))>state.sequence()||!seen.add(e.reference()))throw new IOException("Referencia duplicada o inválida");}
  }
@@ -23,7 +25,7 @@ public final class HumanReferences {
   var old=state.entries().get(id.toString());if(old!=null){if(!old.owner().equals(owner))throw new IllegalArgumentException("La referencia no corresponde al propietario");return old.reference();}
   String name=ownerName==null?"JUGADOR":ownerName.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9_]", "_");if(name.isBlank())name="JUGADOR";if(name.length()>24)name=name.substring(0,24);
   long sequence=Math.addExact(state.sequence(),1);String ref=family+"-"+name+"-"+String.format(Locale.ROOT,"%04d",sequence);
-  var entries=new LinkedHashMap<>(state.entries());entries.put(id.toString(),new Entry(id,owner,ref,name));var next=new State(1,sequence,Map.copyOf(entries));
+  var entries=new LinkedHashMap<>(state.entries());entries.put(id.toString(),new Entry(id,owner,ref,name));if(entries.size()>LIMIT){var oldest=new ArrayList<>(entries.values());oldest.sort(Comparator.comparingLong(e->Long.parseLong(e.reference().substring(e.reference().lastIndexOf('-')+1))));for(var e:oldest.subList(0,entries.size()-LIMIT))entries.remove(e.id().toString());}var next=new State(1,sequence,Map.copyOf(entries));
   try{save(next);}catch(IOException error){throw new IllegalStateException("No se pudo guardar la referencia; el registro original se conserva",error);}state=next;return ref;
  }
  public synchronized UUID resolve(String value,UUID owner){
