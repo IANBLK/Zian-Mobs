@@ -163,6 +163,23 @@ final class ShardedRewardJournal extends RewardJournal {
   }
 
   @Override
+  public synchronized boolean accepting(UUID player) {
+    try {
+      ensureHealthy();
+      return owner(player).accepting(player);
+    } catch (IOException | RuntimeException error) {
+      return false;
+    }
+  }
+
+  @Override
+  public synchronized int pruneCompleted(UUID player, String prefix, long before)
+      throws IOException {
+    ensureHealthy();
+    return owner(player).pruneCompleted(player, prefix, before);
+  }
+
+  @Override
   synchronized List<RewardClaim> allForMaintenance() {
     throw new IllegalStateException("Sharded journals must be inspected per player");
   }

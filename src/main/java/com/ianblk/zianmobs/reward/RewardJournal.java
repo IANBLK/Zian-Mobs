@@ -249,6 +249,36 @@ public class RewardJournal {
         decision + " admin=" + admin + " evidence=" + evidence);
   }
 
+  /** True when a new claim for this player can be written (healthy, not under maintenance, not full). */
+  public synchronized boolean accepting(UUID player) {
+    try {
+      ensureHealthy();
+      return claims.size() < 20000;
+    } catch (IOException error) {
+      return false;
+    }
+  }
+
+  /** Drops finished one-cycle claims of {@code player} whose source starts with {@code prefix}; pending, applying and review ones are never touched. */
+  public synchronized int pruneCompleted(UUID player, String prefix, long before) throws IOException {
+    ensureHealthy();
+    Map<UUID, RewardClaim> candidate = new LinkedHashMap<>(claims);
+    candidate
+        .values()
+        .removeIf(
+            c ->
+                player.equals(c.player())
+                    && c.trainer().startsWith(prefix)
+                    && c.cycle() == 0
+                    && !c.retired()
+                    && c.complete()
+                    && !c.review()
+                    && c.created() < before);
+    int removed = claims.size() - candidate.size();
+    if (removed > 0) persist(candidate);
+    return removed;
+  }
+
   synchronized void ensureHealthy() throws IOException {
     if (StorageFiles.exists(path.resolveSibling(path.getFileName() + ".maintenance")))
       throw new IOException("Reward storage maintenance in progress");
