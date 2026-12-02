@@ -9,7 +9,12 @@ public final class MobsPermissions {
   return decide(action,node->LuckPermsLookup.lookup(source.getPlayer(),node),()->source.hasPermission(2));
  }
  interface Lookup{LuckPermsLookup.Decision get(String node)throws Exception;}
- static boolean decide(String action,Lookup lookup,java.util.function.BooleanSupplier op){
+ /** A node that cannot exist explicitly; if it resolves TRUE, a wildcard (`*`, `zianmobs.*`) is granting. */
+ static String probe(String node){int dot=node.lastIndexOf('.');return (dot<0?"":node.substring(0,dot+1))+"zian-wildcard-probe";}
+ /** A TRUE that a wildcard could also produce does not count for administrative nodes. */
+ static LuckPermsLookup.Decision withoutWildcard(LuckPermsLookup.Decision decision,LuckPermsLookup.Decision probe){return decision==LuckPermsLookup.Decision.TRUE&&probe==LuckPermsLookup.Decision.TRUE?LuckPermsLookup.Decision.UNDEFINED:decision;}
+ static boolean decide(String action,Lookup plain,java.util.function.BooleanSupplier op){
+  Lookup lookup=action.equals("admin")||action.startsWith("admin.")?node->withoutWildcard(plain.get(node),plain.get(probe(node))):plain;
   try{
    var specific=lookup.get("zianmobs."+action);
    if(specific==LuckPermsLookup.Decision.FALSE)return false;

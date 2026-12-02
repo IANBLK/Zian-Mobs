@@ -45,4 +45,25 @@ class MobsPermissionsTest {
         assertFalse(MobsPermissions.decide("loot", n -> { throw new IllegalStateException(); }, () -> true));
         assertFalse(MobsPermissions.decide("loot", n -> { throw new NoClassDefFoundError(); }, () -> true));
     }
+    /** Un comodín responde TRUE también al nodo sonda; un TRUE explícito no. */
+    private static MobsPermissions.Lookup wildcard() { return n -> Decision.TRUE; }
+    @Test void wildcardNeverGrantsAdminNodes() {
+        assertFalse(MobsPermissions.decide("admin", wildcard(), () -> false));
+        assertFalse(MobsPermissions.decide("admin.reload", wildcard(), () -> false));
+        assertTrue(MobsPermissions.decide("admin.reload", wildcard(), () -> true));
+    }
+    @Test void explicitAdminTrueStillGrantsWhenNotAWildcard() {
+        MobsPermissions.Lookup explicit = n -> n.equals("zianmobs.admin.reload") ? Decision.TRUE : Decision.UNDEFINED;
+        assertTrue(MobsPermissions.decide("admin.reload", explicit, () -> false));
+        MobsPermissions.Lookup parent = n -> n.equals("zianmobs.admin") ? Decision.TRUE : Decision.UNDEFINED;
+        assertTrue(MobsPermissions.decide("admin.reload", parent, () -> false));
+        assertTrue(MobsPermissions.decide("admin", parent, () -> false));
+    }
+    @Test void wildcardStillAllowsNonAdminNodes() {
+        assertTrue(MobsPermissions.decide("companions.manage", wildcard(), () -> false));
+    }
+    @Test void probeStaysInTheSameNamespace() {
+        assertEquals("zianmobs.admin.zian-wildcard-probe", MobsPermissions.probe("zianmobs.admin.reload"));
+        assertEquals("zianmobs.zian-wildcard-probe", MobsPermissions.probe("zianmobs.admin"));
+    }
 }
