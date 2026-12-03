@@ -37,6 +37,25 @@ class LuckPermsLookupTest {
         assertThrows(ReflectiveOperationException.class, () ->
                 LuckPermsLookup.lookup(UUID.randomUUID(), getClass().getClassLoader(), "zianmobs.medals"));
     }
+    @Test void exactLookupIgnoresWildcardNodesButAcceptsTheExactOne() throws Exception {
+        UUID player = UUID.randomUUID();
+        String node = "zianmobs.admin";
+        for (String key : new String[] {"zianmobs.*", "*", node}) {
+            CachedPermissionData permissions = proxy(CachedPermissionData.class, (method, args) -> Tristate.TRUE);
+            CachedDataManager cached = proxy(CachedDataManager.class, (method, args) -> permissions);
+            net.luckperms.api.node.Node held = proxy(net.luckperms.api.node.Node.class, (method, args) -> method.equals("getKey") ? key : (Object) Boolean.TRUE);
+            User user = proxy(User.class, (method, args) -> switch (method) {
+                case "getCachedData" -> cached;
+                case "getQueryOptions" -> proxy(net.luckperms.api.query.QueryOptions.class, (m, a) -> null);
+                default -> java.util.List.of(held);
+            });
+            UserManager users = proxy(UserManager.class, (method, args) -> user);
+            installProvider(proxy(LuckPerms.class, (method, args) -> users));
+            try {
+                assertEquals(key.equals(node) ? "TRUE" : "UNDEFINED", LuckPermsLookup.lookupExact(player, getClass().getClassLoader(), node).name());
+            } finally { removeProvider(); }
+        }
+    }
     private static void installProvider(LuckPerms api) throws Exception {
         var method = LuckPermsProvider.class.getDeclaredMethod("register", LuckPerms.class);
         method.setAccessible(true);

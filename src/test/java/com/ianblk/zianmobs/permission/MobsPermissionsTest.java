@@ -45,4 +45,24 @@ class MobsPermissionsTest {
         assertFalse(MobsPermissions.decide("loot", n -> { throw new IllegalStateException(); }, () -> true));
         assertFalse(MobsPermissions.decide("loot", n -> { throw new NoClassDefFoundError(); }, () -> true));
     }
+    private static boolean wild(String action, boolean op) {
+        return MobsPermissions.decide(action, n -> Decision.TRUE, n -> Decision.UNDEFINED, () -> op);
+    }
+    @Test void wildcardNeverGrantsAdminNodesIncludingTheParent() {
+        assertFalse(wild("admin", false));
+        assertFalse(wild("admin.companions", false));
+        assertTrue(wild("admin.companions", true));
+    }
+    @Test void exactAdminTrueStillGrantsAndDenialWins() {
+        MobsPermissions.Lookup parent = n -> n.equals("zianmobs.admin") ? Decision.TRUE : Decision.UNDEFINED;
+        assertTrue(MobsPermissions.decide("admin.companions", n -> Decision.TRUE, parent, () -> false));
+        MobsPermissions.Lookup denied = n -> n.equals("zianmobs.admin.companions") ? Decision.FALSE : Decision.TRUE;
+        assertFalse(MobsPermissions.decide("admin.companions", n -> Decision.TRUE, denied, () -> true));
+    }
+    @Test void exactLookupFailureFailsClosedEvenForOp() {
+        assertFalse(MobsPermissions.decide("admin.reload", n -> Decision.UNDEFINED, n -> { throw new IllegalStateException(); }, () -> true));
+    }
+    @Test void wildcardStillAllowsNonAdminNodes() {
+        assertTrue(wild("companions.manage", false));
+    }
 }

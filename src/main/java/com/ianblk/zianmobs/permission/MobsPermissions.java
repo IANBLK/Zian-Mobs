@@ -6,10 +6,13 @@ public final class MobsPermissions {
  public static boolean allows(ServerPlayer p,String action){return allows(p.createCommandSourceStack(),action);}
  public static boolean allows(CommandSourceStack source,String action){
   if(source.getPlayer()==null)return source.hasPermission(2);
-  return decide(action,node->LuckPermsLookup.lookup(source.getPlayer(),node),()->source.hasPermission(2));
+  return decide(action,node->LuckPermsLookup.lookup(source.getPlayer(),node),node->LuckPermsLookup.lookupExact(source.getPlayer(),node),()->source.hasPermission(2));
  }
  interface Lookup{LuckPermsLookup.Decision get(String node)throws Exception;}
- static boolean decide(String action,Lookup lookup,java.util.function.BooleanSupplier op){
+ static boolean decide(String action,Lookup plain,java.util.function.BooleanSupplier op){return decide(action,plain,plain,op);}
+ /** Administrative nodes use {@code exact}: a wildcard TRUE never grants them. */
+ static boolean decide(String action,Lookup plain,Lookup exact,java.util.function.BooleanSupplier op){
+  Lookup lookup=action.equals("admin")||action.startsWith("admin.")?exact:plain;
   try{
    var specific=lookup.get("zianmobs."+action);
    if(specific==LuckPermsLookup.Decision.FALSE)return false;
