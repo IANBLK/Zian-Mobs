@@ -1,0 +1,15 @@
+# Instantanea heuristica de ids de registro (regenerar con: registry snapshot)
+bleeding
+combat_npc
+combat_npc_spawn_egg
+companion_
+equipment
+npc_projectile
+oni_brute
+oni_brute_spawn_egg
+snowbone
+snowbone_spawn_egg
+titan
+titan_awakening
+titan_double_sword
+titan_gauntlet
