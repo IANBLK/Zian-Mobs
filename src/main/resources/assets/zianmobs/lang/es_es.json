@@ -937,6 +937,7 @@
   "zone.zianmobs.status.hdr_review": "En revisión: comprueba los premios pendientes y cancela el encuentro",
   "message.zianmobs.stats.holo.moved": "Holograma %s movido a %s, %s, %s.",
   "error.zianmobs.stats.holo.unknown": "Ese holograma ya no existe",
+  "error.zianmobs.stats.holo.no_spot": "No hay sitio seguro junto al holograma; acércate a pie",
   "error.zianmobs.stats.holo.range": "Esa posición queda fuera del mundo",
   "error.zianmobs.stats.holo.op": "Acción desconocida"
 }

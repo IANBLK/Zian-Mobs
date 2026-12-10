@@ -172,8 +172,16 @@ public final class MobsStats {
   return new double[]{p.getX(),p.getY()+1.5,p.getZ()};
  }
  /** Cambia la posición guardada y mueve la entidad al momento (sin recrearla salvo que cambie de dimensión). */
+ /** Two free blocks with ground below, 2 blocks south of the hologram (facing it), searching a few blocks up and down. */
+ private static net.minecraft.world.phys.Vec3 standNear(ServerPlayer p,net.minecraft.server.level.ServerLevel level,StatsStore.Hologram h){
+  double x=h.x(),z=h.z()+2;int base=(int)Math.floor(h.y()-1.5);var dims=p.getDimensions(net.minecraft.world.entity.Pose.STANDING);
+  for(int d=0;d<=8;d++)for(int sign:new int[]{-1,1}){if(d==0&&sign==1)continue;int y=base+sign*d;if(y<level.getMinBuildHeight()||y+2>level.getMaxBuildHeight())continue;var box=dims.makeBoundingBox(x,y,z);
+   if(level.getWorldBorder().isWithinBounds(box)&&level.noCollision(p,box)&&!level.noCollision(p,box.move(0,-0.2,0)))return new net.minecraft.world.phys.Vec3(x,y,z);}
+  return null;
+ }
  private void relocate(ServerPlayer p,StatsStore.Hologram h,String dim,double x,double y,double z){
-  if(!Double.isFinite(x+y+z)||Math.abs(x)>29999984||Math.abs(z)>29999984||y<-64||y>320)throw new Say("error.zianmobs.stats.holo.range","Esa posición queda fuera del mundo");
+  var location=net.minecraft.resources.ResourceLocation.tryParse(dim);var level=location==null?null:zones.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,location));
+  if(level==null||!Double.isFinite(x+y+z)||y<level.getMinBuildHeight()||y>level.getMaxBuildHeight()+16||!level.getWorldBorder().isWithinBounds(x,z))throw new Say("error.zianmobs.stats.holo.range","Esa posición queda fuera del mundo");
   var next=new StatsStore.Hologram(h.id(),dim,x,y,z,h.category());
   if(!store.updateHologram(h.id(),old->next))throw new Say("error.zianmobs.stats.holo.unknown","Ese holograma ya no existe");
   holograms.moved(h.id(),dim.equals(h.dimension()),x,y,z);holograms.update(zones.server,store,this::sorted,false);audit("move",next,p);
@@ -190,7 +198,7 @@ public final class MobsStats {
    case "s"->relocate(p,h,h.dimension(),h.x(),h.y(),h.z()+0.5);
    case "e"->relocate(p,h,h.dimension(),h.x()+0.5,h.y(),h.z());
    case "w"->relocate(p,h,h.dimension(),h.x()-0.5,h.y(),h.z());
-   case "goto"->{var location=net.minecraft.resources.ResourceLocation.tryParse(h.dimension());var level=location==null?null:zones.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,location));if(level==null)throw new Say("error.zianmobs.stats.holo.range","Esa posición queda fuera del mundo");p.teleportTo(level,h.x(),h.y()-1.5,h.z(),p.getYRot(),p.getXRot());}
+   case "goto"->{var location=net.minecraft.resources.ResourceLocation.tryParse(h.dimension());var level=location==null?null:zones.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,location));if(level==null)throw new Say("error.zianmobs.stats.holo.range","Esa posición queda fuera del mundo");var spot=standNear(p,level,h);if(spot==null)throw new Say("error.zianmobs.stats.holo.no_spot","No hay sitio seguro junto al holograma; acércate a pie");p.teleportTo(level,spot.x,spot.y,spot.z,180,0);audit("goto",h,p);}
    case "remove"->{store.removeHologram(id);holograms.remove(id);audit("remove",h,p);}
    default->{
     if(!op.startsWith("cat:"))throw new Say("error.zianmobs.stats.holo.op","Acción desconocida");

@@ -937,6 +937,7 @@
   "zone.zianmobs.status.hdr_review": "Under review: check the pending rewards and cancel the encounter",
   "message.zianmobs.stats.holo.moved": "Hologram %s moved to %s, %s, %s.",
   "error.zianmobs.stats.holo.unknown": "That hologram no longer exists",
+  "error.zianmobs.stats.holo.no_spot": "There is no safe spot next to the hologram; walk there instead",
   "error.zianmobs.stats.holo.range": "That position is outside the world",
   "error.zianmobs.stats.holo.op": "Unknown action"
 }
