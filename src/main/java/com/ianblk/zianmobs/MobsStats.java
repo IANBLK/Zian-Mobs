@@ -174,7 +174,7 @@ public final class MobsStats {
   for(boolean season:new boolean[]{true,false}){var s=season?store.season(target):store.total(target);source.sendSuccess(()->Component.translatableWithFallback("message.zianmobs.stats.view.line","%s · mobs %s · jefes %s · muertes %s · daño hecho %s · daño recibido %s · tiempo %s",scopeName(season),StatsFormat.number(s.mobKills,separator()),StatsFormat.number(s.bossKills,separator()),StatsFormat.number(s.deaths,separator()),StatsFormat.number((long)s.damageDealt,separator()),StatsFormat.number((long)s.damageTaken,separator()),StatsFormat.time(s.dungeonSeconds,separator())),false);}
  }
  private void place(ServerPlayer p,Category category,String requested){
-  writable();if(store.holograms().size()>=StatsHolograms.MAX)throw new Say("error.zianmobs.stats.holo.limit","Máximo %s hologramas de ranking",StatsHolograms.MAX);double[] at=spot(p);
+  writable();if(store.holograms().size()>=StatsHolograms.MAX)throw new Say("error.zianmobs.stats.holo.limit","Máximo %s hologramas de ranking",StatsHolograms.MAX);double[] at=clear(spot(p),dimension(p),null);
   var taken=new HashSet<String>();for(var h:store.holograms())taken.add(h.id());
   String id=requested==null?StatsStore.uniqueName(category.id,taken):requested.toLowerCase(Locale.ROOT);
   if(!StatsStore.validName(id))throw new Say("error.zianmobs.stats.holo.name","Nombre no válido: usa solo a-z, 0-9, _ y - (máximo 24 caracteres)");
@@ -199,6 +199,11 @@ public final class MobsStats {
  }
  private StatsStore.Hologram holo(String id){for(var h:store.holograms())if(h.id().equals(id))return h;throw new Say("error.zianmobs.stats.holo.unknown","Ese holograma ya no existe");}
  /** Un bloque por encima del bloque que mira el jugador (a 6 o menos); si no mira ninguno, donde está. */
+ /** Sube el punto lo que haga falta para no taparse con otro holograma del ranking (cada uno ocupa ~2,5 bloques de alto). */
+ private double[] clear(double[] at,String dim,String self){
+  for(int guard=0;guard<16;guard++){boolean hit=false;for(var o:store.holograms())if(!o.id().equals(self)&&o.dimension().equals(dim)&&Math.abs(o.x()-at[0])<2&&Math.abs(o.z()-at[2])<2&&Math.abs(o.y()-at[1])<2.5){at[1]=o.y()+2.5;hit=true;}if(!hit)break;}
+  return at;
+ }
  private static double[] spot(ServerPlayer p){
   if(p.pick(6.0,1.0F,false) instanceof net.minecraft.world.phys.BlockHitResult hit&&hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK){var pos=hit.getBlockPos();return new double[]{pos.getX()+0.5,pos.getY()+1.5,pos.getZ()+0.5};}
   return new double[]{p.getX(),p.getY()+1.5,p.getZ()};
@@ -223,7 +228,7 @@ public final class MobsStats {
  private void hologramOp(ServerPlayer p,String id,String op){
   var h=holo(id);
   switch(op){
-   case "here"->{double[] at=spot(p);relocate(p,h,dimension(p),at[0],at[1],at[2]);}
+   case "here"->{double[] at=clear(spot(p),dimension(p),h.id());relocate(p,h,dimension(p),at[0],at[1],at[2]);}
    case "up"->relocate(p,h,h.dimension(),h.x(),h.y()+0.5,h.z());
    case "down"->relocate(p,h,h.dimension(),h.x(),h.y()-0.5,h.z());
    case "n"->relocate(p,h,h.dimension(),h.x(),h.y(),h.z()-0.5);
