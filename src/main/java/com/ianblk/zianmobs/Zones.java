@@ -41,7 +41,7 @@ public final class Zones {
  private record Death(Mob mob,ServerPlayer killer){}
  private final Map<UUID,net.minecraft.server.level.ServerBossEvent> bars=new HashMap<>();
  private final List<Death> deaths=new ArrayList<>();private final Map<UUID,Integer> missing=new HashMap<>();private final Map<String,Long> retry=new HashMap<>();
- final MobsAdmin admin;final ZoneHolograms holograms=new ZoneHolograms();final ZonePreview previews=new ZonePreview();
+ final MobsAdmin admin;final ZoneHolograms holograms=new ZoneHolograms();final ZonePreview previews=new ZonePreview();final MobsStats stats=new MobsStats(this);
  public Zones(){admin=new MobsAdmin(this);MobsNetwork.admin=admin;
   NeoForge.EVENT_BUS.addListener((ServerStartedEvent e)->start(e.getServer()));
   NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{OpAlerts.reset();admin.clear();PersonalRewards.clear();holograms.clear();previews.clear();Tuning.stop();server=null;config=null;ledger=null;rewards=null;references=null;bars.values().forEach(net.minecraft.server.level.ServerBossEvent::removeAllPlayers);bars.clear();deaths.clear();missing.clear();retry.clear();logged.clear();try{com.ianblk.zianmobs.storage.StorageFiles.closeAll();}catch(Exception failure){ZianMobs.LOGGER.error("Cannot close reward storage",failure);}});
@@ -138,7 +138,7 @@ public final class Zones {
     .then(Commands.argument("part",IntegerArgumentType.integer(1,32))
      .then(Commands.argument("evidence",StringArgumentType.greedyString())
       .executes(c->action(c.getSource(),()->{var owner=CompanionAccessCommands.target(c.getSource(),word(c,"player"));var claim=resolveReference(CompanionAccessCommands.target(c.getSource(),word(c,"player")),word(c,"claim"));var actor=c.getSource().getEntity()==null?new UUID(0,0):c.getSource().getEntity().getUUID();rewards.resolve(owner,claim,IntegerArgumentType.getInteger(c,"part")-1,actor,"confirmed_compensated",word(c,"evidence"));ZianMobs.LOGGER.info("Reward review acknowledged owner={} claim={} admin={}",owner,claim,actor);c.getSource().sendSuccess(()->Component.translatableWithFallback("message.zianmobs.review.done","Entrega marcada como revisada. Este comando no añade objetos; confirma antes la compensación."),true);}))))));
-  root.then(review);root.then(resolve);root.then(mobAdmin);root.then(zones);dispatcher.register(root);
+  root.then(review);root.then(resolve);root.then(mobAdmin);root.then(zones);root.then(stats.topCommand());root.then(stats.statsCommand());dispatcher.register(root);
  }
  void claimPersonal(ServerPlayer p,UUID id)throws Exception{ready();var claim=rewards.get(p.getUUID(),id);if(claim==null||claim.complete()||claim.review())throw new Say("error.zianmobs.rewards.unavailable","Premio no disponible para reclamar");deliver(p,id);}
  void reviewRetired(UUID owner)throws Exception{for(var claim:rewards.forPlayer(owner))for(int i=0;i<claim.parts().size();i++){var part=claim.parts().get(i);if(part.kind()==RewardClaim.Kind.ITEM&&part.phase()==RewardClaim.Phase.PENDING&&ContentRetirement.itemTag(part.data())){rewards.phase(claim.id(),i,RewardClaim.Phase.APPLYING,"Retirada de contenido: bloquear entrega para revisión; no se entregan objetos");rewards.phase(claim.id(),i,RewardClaim.Phase.REVIEW_REQUIRED,"Objeto retirado en beta.4; requiere comprobación o compensación manual");}}}
