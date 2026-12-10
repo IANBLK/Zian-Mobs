@@ -6,7 +6,7 @@ import java.util.Set;
 public final class AdminSections {
  public static String field(String section,String key){
   return switch(section){
-   case "mob"->Set.of("id","name","entity","boss").contains(key)?"Básico":Set.of("health","damage").contains(key)?"Combate":key.equals("slot")?"Equipo":key.equals("loot")?"Premios":"Avanzado";
+   case "mob"->Set.of("id","name","entity","boss").contains(key)?"Básico":Set.of("health","damage","scale").contains(key)?"Combate":key.equals("slot")?"Equipo":key.equals("loot")?"Premios":"Avanzado";
    case "npc"->Set.of("skin","slim","hostile").contains(key)?"Básico":Set.of("sonic","dragon","wither","blaze").contains(key)?"Habilidades":"Combate";
    case "zone"->Set.of("name","enabled","repeatTeam","repeatCount").contains(key)?"Básico":key.equals("id")?"Avanzado":Set.of("radiusX","radiusZ","above","below").contains(key)?"Tamaño":Set.of("scalable","extraBoss","pause","respawn").contains(key)?"Encuentro":key.equals("stages")?"Avanzado":key.equals("loot")?"Premios":"Puntos";
    case "attack"->Set.of("enabled","cooldown","multiplier","radius").contains(key)?"Básico":"Avanzado";

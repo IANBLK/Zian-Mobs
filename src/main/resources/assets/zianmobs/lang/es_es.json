@@ -1,4 +1,9 @@
 {
+  "ui.zianmobs.676009aed942": "Tamaño (0,5–8)",
+  "ui.zianmobs.2812fc033466": "1 = tamaño normal, 2 = el doble de alto. Máximo recomendado 3 para criaturas normales; hasta 8 para jefes. Cambia también la hitbox.",
+  "ui.zianmobs.b15b134c55dc": "Tamaño fuera de rango: escribe un valor entre 0,5 y 8 (1 = normal, 2 = doble).",
+  "ui.zianmobs.0a0dcef0b85d": "Tamaño no válido: escribe un número entre 0,5 y 8 (1 = normal).",
+  "ui.zianmobs.73a984dc558d": "Aviso: más de 3 solo es recomendable para jefes.",
   "entity.zianmobs.cursed_one_forest": "Cursed One — Forest",
   "item.zianmobs.cursed_one_forest_spawn_egg": "Cursed One — Forest Spawn Egg",
   "entity.zianmobs.cursed_one_ice": "Cursed One — Ice",

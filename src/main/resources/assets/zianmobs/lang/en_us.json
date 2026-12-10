@@ -1,4 +1,9 @@
 {
+  "ui.zianmobs.676009aed942": "Size (0.5–8)",
+  "ui.zianmobs.2812fc033466": "1 = normal size, 2 = double height. Recommended maximum is 3 for normal mobs; up to 8 for bosses. The hitbox changes too.",
+  "ui.zianmobs.b15b134c55dc": "Size out of range: enter a value from 0.5 to 8 (1 = normal, 2 = double).",
+  "ui.zianmobs.0a0dcef0b85d": "Invalid size: enter a number from 0.5 to 8 (1 = normal).",
+  "ui.zianmobs.73a984dc558d": "Warning: sizes above 3 are only recommended for bosses.",
   "entity.zianmobs.cursed_one_forest": "Cursed One — Forest",
   "item.zianmobs.cursed_one_forest_spawn_egg": "Cursed One — Forest Spawn Egg",
   "entity.zianmobs.cursed_one_ice": "Cursed One — Ice",
