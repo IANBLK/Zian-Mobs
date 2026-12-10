@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.ianblk.zianmobs.core.EncounterLedger.Phase;
 import com.ianblk.zianmobs.permission.MobsPermissions;
 import com.ianblk.zianmobs.stats.*;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -124,7 +125,9 @@ public final class MobsStats {
    .then(Commands.literal("ver").then(Commands.argument("jugador",StringArgumentType.word()).suggests((c,b)->SharedSuggestionProvider.suggest(store==null?List.<String>of():store.names(),b)).executes(c->guard(c.getSource(),()->view(c.getSource(),StringArgumentType.getString(c,"jugador"))))))
    .then(Commands.literal("holograma")
     .then(Commands.literal("poner").then(Commands.argument("categoria",StringArgumentType.word()).suggests((c,b)->suggestCategories(b)).executes(c->guard(c.getSource(),()->place(c.getSource().getPlayerOrException(),category(c))))))
-    .then(Commands.literal("quitar").executes(c->guard(c.getSource(),()->unplace(c.getSource().getPlayerOrException())))));
+    .then(Commands.literal("quitar").executes(c->guard(c.getSource(),()->unplace(c.getSource().getPlayerOrException()))))
+    .then(Commands.literal("mover").requires(s->MobsPermissions.allows(s,"admin.stats")).executes(c->guard(c.getSource(),()->{var p=c.getSource().getPlayerOrException();writable();var h=nearest(p);hologramOp(p,h.id(),"here");moved(p,h.id());})))
+    .then(Commands.literal("ajustar").requires(s->MobsPermissions.allows(s,"admin.stats")).then(Commands.argument("dx",DoubleArgumentType.doubleArg(-64,64)).then(Commands.argument("dy",DoubleArgumentType.doubleArg(-64,64)).then(Commands.argument("dz",DoubleArgumentType.doubleArg(-64,64)).executes(c->guard(c.getSource(),()->{var p=c.getSource().getPlayerOrException();writable();var h=nearest(p);relocate(p,h,h.dimension(),h.x()+DoubleArgumentType.getDouble(c,"dx"),h.y()+DoubleArgumentType.getDouble(c,"dy"),h.z()+DoubleArgumentType.getDouble(c,"dz"));moved(p,h.id());})))))));
  }
  private static String requester(CommandSourceStack s){return s.getEntity()==null?"console":s.getEntity().getUUID().toString();}
  private void writable(){if(store.readOnly())throw new Say("error.zianmobs.stats.readonly","stats.json es de una versión futura o no se pudo leer: modo solo lectura, no se puede cambiar");}
@@ -143,16 +146,79 @@ public final class MobsStats {
   for(boolean season:new boolean[]{true,false}){var s=season?store.season(target):store.total(target);source.sendSuccess(()->Component.translatableWithFallback("message.zianmobs.stats.view.line","%s · mobs %s · jefes %s · muertes %s · daño hecho %s · daño recibido %s · tiempo %s",scopeName(season),StatsFormat.number(s.mobKills,separator()),StatsFormat.number(s.bossKills,separator()),StatsFormat.number(s.deaths,separator()),StatsFormat.number((long)s.damageDealt,separator()),StatsFormat.number((long)s.damageTaken,separator()),StatsFormat.time(s.dungeonSeconds,separator())),false);}
  }
  private void place(ServerPlayer p,Category category){
-  writable();if(store.holograms().size()>=StatsHolograms.MAX)throw new Say("error.zianmobs.stats.holo.limit","Máximo %s hologramas de ranking",StatsHolograms.MAX);
-  String id=UUID.randomUUID().toString().substring(0,8);store.addHologram(new StatsStore.Hologram(id,dimension(p),p.getX(),p.getY()+1.5,p.getZ(),category.id));
+  writable();if(store.holograms().size()>=StatsHolograms.MAX)throw new Say("error.zianmobs.stats.holo.limit","Máximo %s hologramas de ranking",StatsHolograms.MAX);double[] at=spot(p);
+  String id=UUID.randomUUID().toString().substring(0,8);store.addHologram(new StatsStore.Hologram(id,dimension(p),at[0],at[1],at[2],category.id));
   holograms.update(zones.server,store,this::sorted,true);
   p.sendSystemMessage(Component.translatableWithFallback("message.zianmobs.stats.holo.placed","Holograma de %s creado (%s).",categoryName(category),id));
  }
  private void unplace(ServerPlayer p){
-  writable();String dim=dimension(p);StatsStore.Hologram best=null;double distance=Double.MAX_VALUE;
+  writable();var best=nearest(p);
+  store.removeHologram(best.id());holograms.remove(best.id());audit("remove",best,p);
+  p.sendSystemMessage(Component.translatableWithFallback("message.zianmobs.stats.holo.removed","Holograma %s eliminado.",best.id()));
+ }
+ private static String who(ServerPlayer p){return p.getGameProfile().getName()+" uuid="+p.getUUID();}
+ private static void audit(String what,StatsStore.Hologram h,ServerPlayer p){ZianMobs.LOGGER.info("[ZIAN-AUDIT] stats hologram {} id={} dim={} at={},{},{} category={} by={}",what,h.id(),h.dimension(),h.x(),h.y(),h.z(),h.category(),who(p));}
+ /** El holograma más cercano al jugador en su dimensión. */
+ private StatsStore.Hologram nearest(ServerPlayer p){
+  String dim=dimension(p);StatsStore.Hologram best=null;double distance=Double.MAX_VALUE;
   for(var h:store.holograms()){if(!h.dimension().equals(dim))continue;double d=p.distanceToSqr(h.x(),h.y(),h.z());if(d<distance){distance=d;best=h;}}
   if(best==null)throw new Say("error.zianmobs.stats.holo.none","No hay hologramas de ranking en esta dimensión");
-  store.removeHologram(best.id());holograms.remove(best.id());
-  p.sendSystemMessage(Component.translatableWithFallback("message.zianmobs.stats.holo.removed","Holograma %s eliminado.",best.id()));
+  return best;
+ }
+ private StatsStore.Hologram holo(String id){for(var h:store.holograms())if(h.id().equals(id))return h;throw new Say("error.zianmobs.stats.holo.unknown","Ese holograma ya no existe");}
+ /** Un bloque por encima del bloque que mira el jugador (a 6 o menos); si no mira ninguno, donde está. */
+ private static double[] spot(ServerPlayer p){
+  if(p.pick(6.0,1.0F,false) instanceof net.minecraft.world.phys.BlockHitResult hit&&hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK){var pos=hit.getBlockPos();return new double[]{pos.getX()+0.5,pos.getY()+1.5,pos.getZ()+0.5};}
+  return new double[]{p.getX(),p.getY()+1.5,p.getZ()};
+ }
+ /** Cambia la posición guardada y mueve la entidad al momento (sin recrearla salvo que cambie de dimensión). */
+ private void relocate(ServerPlayer p,StatsStore.Hologram h,String dim,double x,double y,double z){
+  if(!Double.isFinite(x+y+z)||Math.abs(x)>29999984||Math.abs(z)>29999984||y<-64||y>320)throw new Say("error.zianmobs.stats.holo.range","Esa posición queda fuera del mundo");
+  var next=new StatsStore.Hologram(h.id(),dim,x,y,z,h.category());
+  if(!store.updateHologram(h.id(),old->next))throw new Say("error.zianmobs.stats.holo.unknown","Ese holograma ya no existe");
+  holograms.moved(h.id(),dim.equals(h.dimension()),x,y,z);holograms.update(zones.server,store,this::sorted,false);audit("move",next,p);
+ }
+ private void moved(ServerPlayer p,String id){var h=holo(id);p.sendSystemMessage(Component.translatableWithFallback("message.zianmobs.stats.holo.moved","Holograma %s movido a %s, %s, %s.",id,String.format(Locale.ROOT,"%.1f",h.x()),String.format(Locale.ROOT,"%.1f",h.y()),String.format(Locale.ROOT,"%.1f",h.z())));}
+ /** Operaciones del panel: here, up, down, n, s, e, w (pasos de 0,5), goto, remove, cat:&lt;categoria&gt;. */
+ private void hologramOp(ServerPlayer p,String id,String op){
+  var h=holo(id);
+  switch(op){
+   case "here"->{double[] at=spot(p);relocate(p,h,dimension(p),at[0],at[1],at[2]);}
+   case "up"->relocate(p,h,h.dimension(),h.x(),h.y()+0.5,h.z());
+   case "down"->relocate(p,h,h.dimension(),h.x(),h.y()-0.5,h.z());
+   case "n"->relocate(p,h,h.dimension(),h.x(),h.y(),h.z()-0.5);
+   case "s"->relocate(p,h,h.dimension(),h.x(),h.y(),h.z()+0.5);
+   case "e"->relocate(p,h,h.dimension(),h.x()+0.5,h.y(),h.z());
+   case "w"->relocate(p,h,h.dimension(),h.x()-0.5,h.y(),h.z());
+   case "goto"->{var location=net.minecraft.resources.ResourceLocation.tryParse(h.dimension());var level=location==null?null:zones.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,location));if(level==null)throw new Say("error.zianmobs.stats.holo.range","Esa posición queda fuera del mundo");p.teleportTo(level,h.x(),h.y()-1.5,h.z(),p.getYRot(),p.getXRot());}
+   case "remove"->{store.removeHologram(id);holograms.remove(id);audit("remove",h,p);}
+   default->{
+    if(!op.startsWith("cat:"))throw new Say("error.zianmobs.stats.holo.op","Acción desconocida");
+    var category=Say.require(Category.of(op.substring(4)),"error.zianmobs.stats.category","Categoría desconocida: usa kills, jefes, dano, tiempo o muertes");
+    var next=new StatsStore.Hologram(h.id(),h.dimension(),h.x(),h.y(),h.z(),category.id);store.updateHologram(id,old->next);holograms.update(zones.server,store,this::sorted,true);audit("category",next,p);
+   }
+  }
+ }
+ /** Panel «Hologramas del ranking»: id vacío = solo abrir; "id|op" = hacer la operación y reabrir con ese holograma elegido. */
+ void hologramRequest(ServerPlayer p,String raw){
+  try{
+   if(!MobsPermissions.allows(p,"admin.stats"))throw new Say("error.zianmobs.action_denied","Acción no permitida");
+   if(store==null)throw new Say("message.zianmobs.stats.unavailable","Las estadísticas no están disponibles");
+   long now=System.currentTimeMillis();if(now<requests.getOrDefault(p.getUUID(),0L))return;requests.put(p.getUUID(),now+100);
+   String[] parts=raw.split("\\|",2);String id=parts[0],op=parts.length>1?parts[1]:"";
+   if(!op.isEmpty()){if(!op.equals("goto"))writable();hologramOp(p,id,op);}
+   var view=new JsonObject();view.addProperty("section","holograms");view.addProperty("selected",op.equals("remove")?"":id);view.addProperty("max",StatsHolograms.MAX);
+   var rows=new JsonArray();String dim=dimension(p);
+   for(var h:store.holograms()){var o=new JsonObject();o.addProperty("id",h.id());o.addProperty("category",h.category());o.addProperty("dimension",h.dimension());o.addProperty("x",h.x());o.addProperty("y",h.y());o.addProperty("z",h.z());o.addProperty("distance",h.dimension().equals(dim)?Math.sqrt(p.distanceToSqr(h.x(),h.y(),h.z())):-1);rows.add(o);}
+   view.add("rows",rows);MobsNetwork.send(p,new MobsNetwork.JsonView(view.toString()));
+  }catch(Exception error){p.sendSystemMessage(Messages.format(Say.of(error,"message.zianmobs.stats.unavailable","Las estadísticas no están disponibles")));}
+ }
+ /** Solo para la smoke: crea un holograma, lo mueve y comprueba lo guardado en disco. */
+ void smokeHologram(ServerPlayer p){
+  if(store==null)throw new IllegalStateException("stats store missing");
+  place(p,Category.KILLS);var h=store.holograms().getLast();hologramOp(p,h.id(),"up");hologramOp(p,h.id(),"e");store.flush();
+  var disk=new StatsStore(zones.server.getWorldPath(LevelResource.ROOT).resolve("data/zianmobs/stats.json"),m->{}).holograms().stream().filter(x->x.id().equals(h.id())).findFirst().orElseThrow();
+  if(disk.y()!=h.y()+0.5||disk.x()!=h.x()+0.5||disk.z()!=h.z())throw new IllegalStateException("hologram move not saved");
+  hologramOp(p,h.id(),"remove");if(store.holograms().stream().anyMatch(x->x.id().equals(h.id())))throw new IllegalStateException("hologram not removed");
  }
 }

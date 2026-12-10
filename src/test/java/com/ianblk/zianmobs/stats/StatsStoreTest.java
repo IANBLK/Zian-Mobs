@@ -83,6 +83,15 @@ class StatsStoreTest {
     assertTrue(r.removeHologram("h1")); assertEquals(0, open().holograms().size());
   }
 
+  @Test void movedAndRecategorizedHologramIsSavedWithoutDuplicates() {
+    var s = open();
+    s.addHologram(new StatsStore.Hologram("h1", "minecraft:overworld", 1, 2, 3, "kills"));
+    assertTrue(s.updateHologram("h1", h -> new StatsStore.Hologram(h.id(), h.dimension(), h.x() + 0.5, h.y() + 0.5, h.z(), "jefes")));
+    assertFalse(s.updateHologram("nope", h -> h));
+    var r = open().holograms();
+    assertEquals(1, r.size()); assertEquals(1.5, r.get(0).x()); assertEquals(2.5, r.get(0).y()); assertEquals("jefes", r.get(0).category());
+  }
+
   @Test void formatsNumbersAndTime() {
     assertEquals("1.234.567", StatsFormat.number(1234567, '.'));
     assertEquals("999", StatsFormat.number(999, ','));
