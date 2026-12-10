@@ -21,6 +21,18 @@ public final class ZoneStatus {
    case REVIEW->line("review","Zona en revisión · avisa al administrador");
   };
  }
+ /** Estado de la ficha de zona en el editor, en una línea clara. {@code stopped}: hay una alerta de «una criatura no cabe» activa. */
+ public static Line header(ZoneSpec zone,Run run,long now,boolean enabled,boolean stopped){
+  if(stopped)return line("hdr_stopped","Parada: una criatura no cabe. Sube la altura de la zona o baja su tamaño.");
+  if(!zone.enabled())return line("hdr_disabled","Estado: desactivada");
+  if(!enabled)return line("hdr_paused","Estado: pausada (zonas desactivadas en Ajustes)");
+  if(run==null)return line("hdr_ready","Estado: lista, esperando jugadores");
+  return switch(run.phase()){
+   case ACTIVE,WAITING->line("hdr_running","En curso: %s",line(zone,run,now,true));
+   case COMPLETE,CANCELLED->run.readyAt()>now?line("hdr_cooldown","Estado: lista en %s",countdown(run.readyAt()-now)):line("hdr_ready","Estado: lista, esperando jugadores");
+   case REVIEW->line("hdr_review","En revisión: comprueba los premios pendientes y cancela el encuentro");
+  };
+ }
  public static String text(ZoneSpec zone,Run run,long now,boolean enabled){return line(zone,run,now,enabled).text();}
  private ZoneStatus(){}
 }
