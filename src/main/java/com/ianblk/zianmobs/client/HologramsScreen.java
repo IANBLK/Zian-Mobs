@@ -18,7 +18,7 @@ public final class HologramsScreen extends ManagerThemedScreen {
  private Button button(int x,int y,int width,String label,String tip,Runnable action){var b=addRenderableWidget(themed(x,y,width,20,Component.literal(label),v->action.run()));if(tip!=null)b.setTooltip(Tooltip.create(Component.literal(tip)));return b;}
  private String label(JsonObject row){
   var category=Category.of(row.get("category").getAsString());String dimension=row.get("dimension").getAsString();int colon=dimension.indexOf(':');double distance=row.get("distance").getAsDouble();
-  return (category==null?row.get("category").getAsString():TopScreen.shortName(category))+" · "+dimension.substring(colon+1)+" · "+String.format(Locale.ROOT,"%.1f, %.1f, %.1f",row.get("x").getAsDouble(),row.get("y").getAsDouble(),row.get("z").getAsDouble())+" · "+(distance<0?ui("otra dimensión"):Math.round(distance)+" m");
+  return row.get("id").getAsString()+" · "+(category==null?row.get("category").getAsString():TopScreen.shortName(category))+" · "+dimension.substring(colon+1)+" · "+String.format(Locale.ROOT,"%.1f, %.1f, %.1f",row.get("x").getAsDouble(),row.get("y").getAsDouble(),row.get("z").getAsDouble())+" · "+(distance<0?ui("otra dimensión"):Math.round(distance)+" m");
  }
  @Override protected void init(){
   fitViewport(600,400);left=(width-W)/2;top=(height-H)/2;

@@ -23,6 +23,14 @@ class StatsStoreTest {
     assertEquals(12.5, r.total(A).damageDealt, 1e-9); assertEquals("Ana", r.name(A));
   }
 
+  @Test void hologramNamesAreValidatedAndUnique() {
+    assertEquals("kills-1", StatsStore.uniqueName("kills", List.of()));
+    assertEquals("kills-3", StatsStore.uniqueName("kills", List.of("kills-1", "kills-2", "ab12cd34")));
+    assertTrue(StatsStore.validName("top_1-a")); assertTrue(StatsStore.validName("a".repeat(24)));
+    assertFalse(StatsStore.validName("a".repeat(25))); assertFalse(StatsStore.validName("")); assertFalse(StatsStore.validName("Ab"));
+    assertFalse(StatsStore.validName("a b")); assertFalse(StatsStore.validName(null));
+  }
+
   @Test void rankingOrdersByValueThenNameAndSkipsZeros() {
     var s = open();
     s.add(A, "zoe", 5, 0, 0, 0, 0, 0); s.add(B, "Ana", 5, 0, 0, 0, 0, 0); s.add(C, "Bea", 9, 0, 0, 0, 0, 0);

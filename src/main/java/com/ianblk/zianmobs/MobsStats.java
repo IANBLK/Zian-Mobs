@@ -124,10 +124,38 @@ public final class MobsStats {
     .then(Commands.literal("confirmar").executes(c->guard(c.getSource(),()->reset(c.getSource())))))
    .then(Commands.literal("ver").then(Commands.argument("jugador",StringArgumentType.word()).suggests((c,b)->SharedSuggestionProvider.suggest(store==null?List.<String>of():store.names(),b)).executes(c->guard(c.getSource(),()->view(c.getSource(),StringArgumentType.getString(c,"jugador"))))))
    .then(Commands.literal("holograma")
-    .then(Commands.literal("poner").then(Commands.argument("categoria",StringArgumentType.word()).suggests((c,b)->suggestCategories(b)).executes(c->guard(c.getSource(),()->place(c.getSource().getPlayerOrException(),category(c))))))
-    .then(Commands.literal("quitar").executes(c->guard(c.getSource(),()->unplace(c.getSource().getPlayerOrException()))))
-    .then(Commands.literal("mover").requires(s->MobsPermissions.allows(s,"admin.stats")).executes(c->guard(c.getSource(),()->{var p=c.getSource().getPlayerOrException();writable();var h=nearest(p);hologramOp(p,h.id(),"here");moved(p,h.id());})))
-    .then(Commands.literal("ajustar").requires(s->MobsPermissions.allows(s,"admin.stats")).then(Commands.argument("dx",DoubleArgumentType.doubleArg(-64,64)).then(Commands.argument("dy",DoubleArgumentType.doubleArg(-64,64)).then(Commands.argument("dz",DoubleArgumentType.doubleArg(-64,64)).executes(c->guard(c.getSource(),()->{var p=c.getSource().getPlayerOrException();writable();var h=nearest(p);relocate(p,h,h.dimension(),h.x()+DoubleArgumentType.getDouble(c,"dx"),h.y()+DoubleArgumentType.getDouble(c,"dy"),h.z()+DoubleArgumentType.getDouble(c,"dz"));moved(p,h.id());})))))));
+    .then(Commands.literal("poner").requires(s->MobsPermissions.allows(s,"admin.stats")).then(Commands.argument("categoria",StringArgumentType.word()).suggests((c,b)->suggestCategories(b)).executes(c->guard(c.getSource(),()->place(c.getSource().getPlayerOrException(),category(c),null)))
+     .then(Commands.argument("nombre",StringArgumentType.word()).executes(c->guard(c.getSource(),()->place(c.getSource().getPlayerOrException(),category(c),StringArgumentType.getString(c,"nombre")))))))
+    .then(Commands.literal("quitar").requires(s->MobsPermissions.allows(s,"admin.stats")).executes(c->guard(c.getSource(),()->unplace(c.getSource().getPlayerOrException(),nearest(c.getSource().getPlayerOrException()))))
+     .then(holoArg().executes(c->guard(c.getSource(),()->askRemove(c.getSource().getPlayerOrException(),named(c)))).then(Commands.literal("confirmar").executes(c->guard(c.getSource(),()->unplace(c.getSource().getPlayerOrException(),named(c)))))))
+    .then(Commands.literal("mover").requires(s->MobsPermissions.allows(s,"admin.stats")).executes(c->guard(c.getSource(),()->move(c.getSource().getPlayerOrException(),nearest(c.getSource().getPlayerOrException()))))
+     .then(holoArg().executes(c->guard(c.getSource(),()->move(c.getSource().getPlayerOrException(),named(c))))))
+    .then(Commands.literal("ajustar").requires(s->MobsPermissions.allows(s,"admin.stats")).then(Commands.argument("dx",DoubleArgumentType.doubleArg(-64,64)).then(Commands.argument("dy",DoubleArgumentType.doubleArg(-64,64)).then(Commands.argument("dz",DoubleArgumentType.doubleArg(-64,64)).executes(c->guard(c.getSource(),()->{var p=c.getSource().getPlayerOrException();adjust(p,nearest(p),DoubleArgumentType.getDouble(c,"dx"),DoubleArgumentType.getDouble(c,"dy"),DoubleArgumentType.getDouble(c,"dz"));}))
+     .then(holoArg().executes(c->guard(c.getSource(),()->adjust(c.getSource().getPlayerOrException(),named(c),DoubleArgumentType.getDouble(c,"dx"),DoubleArgumentType.getDouble(c,"dy"),DoubleArgumentType.getDouble(c,"dz")))))))))
+    .then(Commands.literal("ir").requires(s->MobsPermissions.allows(s,"admin.stats")).then(holoArg().executes(c->guard(c.getSource(),()->{var p=c.getSource().getPlayerOrException();var h=named(c);hologramOp(p,h.id(),"goto");}))))
+    .then(Commands.literal("categoria").requires(s->MobsPermissions.allows(s,"admin.stats")).then(holoArg().then(Commands.argument("categoria",StringArgumentType.word()).suggests((c,b)->suggestCategories(b)).executes(c->guard(c.getSource(),()->{var p=c.getSource().getPlayerOrException();writable();var h=named(c);var cat=category(c);hologramOp(p,h.id(),"cat:"+cat.id);p.sendSystemMessage(Component.translatableWithFallback("message.zianmobs.stats.holo.category","Holograma %s ahora muestra %s.",h.id(),categoryName(cat)));})))))
+    .then(Commands.literal("lista").requires(s->MobsPermissions.allows(s,"admin.stats")).executes(c->guard(c.getSource(),()->list(c.getSource().getPlayerOrException())))));
+ }
+ private com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack,String> holoArg(){
+  return Commands.argument("holograma",StringArgumentType.word()).suggests((c,b)->{if(store!=null)for(var h:store.holograms())if(h.id().startsWith(b.getRemainingLowerCase()))b.suggest(h.id(),Component.literal(h.category()+" · "+h.dimension()+" · "+String.format(Locale.ROOT,"%.1f, %.1f, %.1f",h.x(),h.y(),h.z())));return b.buildFuture();});
+ }
+ private StatsStore.Hologram named(CommandContext<CommandSourceStack> c){return find(StringArgumentType.getString(c,"holograma"));}
+ private StatsStore.Hologram find(String name){for(var h:store.holograms())if(h.id().equalsIgnoreCase(name))return h;throw new Say("error.zianmobs.stats.holo.unknown_name","No existe el holograma %s: mira los nombres con /zianmobs stats holograma lista",name);}
+ private void move(ServerPlayer p,StatsStore.Hologram h){writable();hologramOp(p,h.id(),"here");moved(p,h.id());}
+ private void adjust(ServerPlayer p,StatsStore.Hologram h,double dx,double dy,double dz){writable();relocate(p,h,h.dimension(),h.x()+dx,h.y()+dy,h.z()+dz);moved(p,h.id());}
+ private void askRemove(ServerPlayer p,StatsStore.Hologram h){
+  p.sendSystemMessage(Component.translatableWithFallback("message.zianmobs.stats.holo.remove.confirm","¿Quitar el holograma %s? %s",Component.literal(h.id()).withStyle(net.minecraft.ChatFormatting.GOLD),button("message.zianmobs.stats.holo.button.confirm","[Confirmar]","/zianmobs stats holograma quitar "+h.id()+" confirmar",net.minecraft.ChatFormatting.RED)));
+ }
+ private static Component button(String key,String fallback,String command,net.minecraft.ChatFormatting color){return Component.translatableWithFallback(key,fallback).withStyle(s->s.withColor(color).withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND,command)));}
+ private void list(ServerPlayer p){
+  var all=store.holograms();if(all.isEmpty()){p.sendSystemMessage(Component.translatableWithFallback("message.zianmobs.stats.holo.list.empty","No hay hologramas de ranking."));return;}
+  String dim=dimension(p);
+  for(var h:all){
+   Component distance=h.dimension().equals(dim)?Component.literal(Math.round(Math.sqrt(p.distanceToSqr(h.x(),h.y(),h.z())))+" m"):Component.translatableWithFallback("message.zianmobs.stats.holo.list.other_dim","otra dimensión");
+   var cat=Category.of(h.category());var line=Component.translatableWithFallback("message.zianmobs.stats.holo.list.line","%s · %s · %s · %s · %s",Component.literal(h.id()).withStyle(net.minecraft.ChatFormatting.GOLD),cat==null?Component.literal(h.category()):categoryName(cat),h.dimension(),String.format(Locale.ROOT,"%.1f, %.1f, %.1f",h.x(),h.y(),h.z()),distance);
+   line.append(Component.literal(" ")).append(button("message.zianmobs.stats.holo.button.go","[Ir]","/zianmobs stats holograma ir "+h.id(),net.minecraft.ChatFormatting.GREEN)).append(Component.literal(" ")).append(button("message.zianmobs.stats.holo.button.bring","[Traer]","/zianmobs stats holograma mover "+h.id(),net.minecraft.ChatFormatting.AQUA)).append(Component.literal(" ")).append(button("message.zianmobs.stats.holo.button.remove","[Quitar]","/zianmobs stats holograma quitar "+h.id(),net.minecraft.ChatFormatting.RED));
+   p.sendSystemMessage(line);
+  }
  }
  private static String requester(CommandSourceStack s){return s.getEntity()==null?"console":s.getEntity().getUUID().toString();}
  private void writable(){if(store.readOnly())throw new Say("error.zianmobs.stats.readonly","stats.json es de una versión futura o no se pudo leer: modo solo lectura, no se puede cambiar");}
@@ -145,14 +173,18 @@ public final class MobsStats {
   final UUID target=id;source.sendSuccess(()->Component.translatableWithFallback("message.zianmobs.stats.view.header","Estadísticas de %s · temporada %s",store.name(target),store.season()),false);
   for(boolean season:new boolean[]{true,false}){var s=season?store.season(target):store.total(target);source.sendSuccess(()->Component.translatableWithFallback("message.zianmobs.stats.view.line","%s · mobs %s · jefes %s · muertes %s · daño hecho %s · daño recibido %s · tiempo %s",scopeName(season),StatsFormat.number(s.mobKills,separator()),StatsFormat.number(s.bossKills,separator()),StatsFormat.number(s.deaths,separator()),StatsFormat.number((long)s.damageDealt,separator()),StatsFormat.number((long)s.damageTaken,separator()),StatsFormat.time(s.dungeonSeconds,separator())),false);}
  }
- private void place(ServerPlayer p,Category category){
+ private void place(ServerPlayer p,Category category,String requested){
   writable();if(store.holograms().size()>=StatsHolograms.MAX)throw new Say("error.zianmobs.stats.holo.limit","Máximo %s hologramas de ranking",StatsHolograms.MAX);double[] at=spot(p);
-  String id=UUID.randomUUID().toString().substring(0,8);store.addHologram(new StatsStore.Hologram(id,dimension(p),at[0],at[1],at[2],category.id));
-  holograms.update(zones.server,store,this::sorted,true);
+  var taken=new HashSet<String>();for(var h:store.holograms())taken.add(h.id());
+  String id=requested==null?StatsStore.uniqueName(category.id,taken):requested.toLowerCase(Locale.ROOT);
+  if(!StatsStore.validName(id))throw new Say("error.zianmobs.stats.holo.name","Nombre no válido: usa solo a-z, 0-9, _ y - (máximo 24 caracteres)");
+  if(taken.contains(id))throw new Say("error.zianmobs.stats.holo.name_taken","Ya existe un holograma llamado %s",id);
+  store.addHologram(new StatsStore.Hologram(id,dimension(p),at[0],at[1],at[2],category.id));
+  holograms.update(zones.server,store,this::sorted,true);audit("place",store.holograms().getLast(),p);
   p.sendSystemMessage(Component.translatableWithFallback("message.zianmobs.stats.holo.placed","Holograma de %s creado (%s).",categoryName(category),id));
  }
- private void unplace(ServerPlayer p){
-  writable();var best=nearest(p);
+ private void unplace(ServerPlayer p,StatsStore.Hologram best){
+  writable();
   store.removeHologram(best.id());holograms.remove(best.id());audit("remove",best,p);
   p.sendSystemMessage(Component.translatableWithFallback("message.zianmobs.stats.holo.removed","Holograma %s eliminado.",best.id()));
  }
@@ -224,9 +256,16 @@ public final class MobsStats {
  /** Solo para la smoke: crea un holograma, lo mueve y comprueba lo guardado en disco. */
  void smokeHologram(ServerPlayer p){
   if(store==null)throw new IllegalStateException("stats store missing");
-  place(p,Category.KILLS);var h=store.holograms().getLast();hologramOp(p,h.id(),"up");hologramOp(p,h.id(),"e");store.flush();
+  place(p,Category.KILLS,null);var h=store.holograms().getLast();hologramOp(p,h.id(),"up");hologramOp(p,h.id(),"e");store.flush();
   var disk=new StatsStore(zones.server.getWorldPath(LevelResource.ROOT).resolve("data/zianmobs/stats.json"),m->{}).holograms().stream().filter(x->x.id().equals(h.id())).findFirst().orElseThrow();
   if(disk.y()!=h.y()+0.5||disk.x()!=h.x()+0.5||disk.z()!=h.z())throw new IllegalStateException("hologram move not saved");
   hologramOp(p,h.id(),"remove");if(store.holograms().stream().anyMatch(x->x.id().equals(h.id())))throw new IllegalStateException("hologram not removed");
+  /* por nombre: mover uno que NO es el más cercano */
+  place(p,Category.DEATHS,"smoke-near");place(p,Category.KILLS,"smoke-far");var far=find("smoke-far");relocate(p,far,far.dimension(),far.x()+30,far.y(),far.z());
+  var near=find("smoke-near");if(nearest(p).id().equals("smoke-far"))throw new IllegalStateException("smoke setup: far is nearest");
+  far=find("smoke-far");adjust(p,far,0,2,0);var after=find("smoke-far");var nearAfter=find("smoke-near");
+  if(after.y()!=far.y()+2||nearAfter.x()!=near.x()||nearAfter.y()!=near.y()||nearAfter.z()!=near.z())throw new IllegalStateException("hologram adjust by name hit the wrong one");
+  if(!StatsStore.uniqueName("kills",store.holograms().stream().map(StatsStore.Hologram::id).toList()).equals("kills-1"))throw new IllegalStateException("unique name");
+  hologramOp(p,"smoke-far","remove");hologramOp(p,"smoke-near","remove");
  }
 }

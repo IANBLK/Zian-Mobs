@@ -939,5 +939,17 @@
   "error.zianmobs.stats.holo.unknown": "That hologram no longer exists",
   "error.zianmobs.stats.holo.no_spot": "There is no safe spot next to the hologram; walk there instead",
   "error.zianmobs.stats.holo.range": "That position is outside the world",
-  "error.zianmobs.stats.holo.op": "Unknown action"
+  "error.zianmobs.stats.holo.op": "Unknown action",
+  "message.zianmobs.stats.holo.category": "Hologram %s now shows %s.",
+  "message.zianmobs.stats.holo.remove.confirm": "Remove hologram %s? %s",
+  "message.zianmobs.stats.holo.button.confirm": "[Confirm]",
+  "message.zianmobs.stats.holo.button.go": "[Go]",
+  "message.zianmobs.stats.holo.button.bring": "[Bring]",
+  "message.zianmobs.stats.holo.button.remove": "[Remove]",
+  "message.zianmobs.stats.holo.list.empty": "There are no ranking holograms.",
+  "message.zianmobs.stats.holo.list.other_dim": "other dimension",
+  "message.zianmobs.stats.holo.list.line": "%s · %s · %s · %s · %s",
+  "error.zianmobs.stats.holo.name": "Invalid name: use only a-z, 0-9, _ and - (24 characters max)",
+  "error.zianmobs.stats.holo.name_taken": "A hologram named %s already exists",
+  "error.zianmobs.stats.holo.unknown_name": "There is no hologram %s: see the names with /zianmobs stats holograma lista"
 }
