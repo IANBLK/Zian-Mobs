@@ -1,4 +1,9 @@
 {
+  "ui.zianmobs.676009aed942": "Size (0.5–8)",
+  "ui.zianmobs.2812fc033466": "1 = normal size, 2 = double height. Recommended maximum is 3 for normal mobs; up to 8 for bosses. The hitbox changes too.",
+  "ui.zianmobs.b15b134c55dc": "Size out of range: enter a value from 0.5 to 8 (1 = normal, 2 = double).",
+  "ui.zianmobs.0a0dcef0b85d": "Invalid size: enter a number from 0.5 to 8 (1 = normal).",
+  "ui.zianmobs.73a984dc558d": "Warning: sizes above 3 are only recommended for bosses.",
   "entity.zianmobs.cursed_one_forest": "Cursed One — Forest",
   "item.zianmobs.cursed_one_forest_spawn_egg": "Cursed One — Forest Spawn Egg",
   "entity.zianmobs.cursed_one_ice": "Cursed One — Ice",
@@ -443,6 +448,7 @@
   "message.zianmobs.operation_done": "Zian Mobs: operation completed.",
   "message.zianmobs.alert.zones_unavailable": "Zian Mobs: zones are disabled (%s). Check the server log; the files were preserved.",
   "message.zianmobs.alert.journal_full": "Zian Mobs: the reward journal cannot accept more claims (%s). Mob drops are kept until this is resolved.",
+  "message.zianmobs.alert.zone_no_room": "Zian Mobs: a creature does not fit in its zone at its size (%s; creature height×width / zone). Raise the zone height or lower the size in Creatures → Combat.",
   "message.zianmobs.alert.zone_review": "Zian Mobs: zone %s is under review. Check the rewards and cancel it from the admin panel.",
   "message.zianmobs.alert.companions_unavailable": "Zian Mobs: companions are disabled (%s). Check the server log.",
   "message.zianmobs.alert.companions_write": "Zian Mobs: could not save companions.json (%s). It will be retried every 30 seconds; check the disk.",

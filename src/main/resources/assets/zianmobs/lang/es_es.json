@@ -1,4 +1,9 @@
 {
+  "ui.zianmobs.676009aed942": "Tamaño (0,5–8)",
+  "ui.zianmobs.2812fc033466": "1 = tamaño normal, 2 = el doble de alto. Máximo recomendado 3 para criaturas normales; hasta 8 para jefes. Cambia también la hitbox.",
+  "ui.zianmobs.b15b134c55dc": "Tamaño fuera de rango: escribe un valor entre 0,5 y 8 (1 = normal, 2 = doble).",
+  "ui.zianmobs.0a0dcef0b85d": "Tamaño no válido: escribe un número entre 0,5 y 8 (1 = normal).",
+  "ui.zianmobs.73a984dc558d": "Aviso: más de 3 solo es recomendable para jefes.",
   "entity.zianmobs.cursed_one_forest": "Cursed One — Forest",
   "item.zianmobs.cursed_one_forest_spawn_egg": "Cursed One — Forest Spawn Egg",
   "entity.zianmobs.cursed_one_ice": "Cursed One — Ice",
@@ -443,6 +448,7 @@
   "message.zianmobs.operation_done": "Zian Mobs: operación completada.",
   "message.zianmobs.alert.zones_unavailable": "Zian Mobs: las zonas están desactivadas (%s). Revisa el registro del servidor; los archivos se conservaron.",
   "message.zianmobs.alert.journal_full": "Zian Mobs: el diario de premios no admite más reclamaciones (%s). Los objetos de los mobs no se borran hasta que se resuelva.",
+  "message.zianmobs.alert.zone_no_room": "Zian Mobs: una criatura no cabe en su zona con su tamaño (%s; alto×ancho de la criatura / de la zona). Sube la altura de la zona o baja el tamaño en Criaturas → Combate.",
   "message.zianmobs.alert.zone_review": "Zian Mobs: la zona %s está en revisión. Comprueba los premios y cancélala desde la administración.",
   "message.zianmobs.alert.companions_unavailable": "Zian Mobs: los compañeros están desactivados (%s). Revisa el registro del servidor.",
   "message.zianmobs.alert.companions_write": "Zian Mobs: no se pudo guardar companions.json (%s). Se reintentará cada 30 segundos; revisa el disco.",
