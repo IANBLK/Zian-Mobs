@@ -24,5 +24,5 @@ public final class MobsPermissions {
    return publicAction(action)||op.getAsBoolean();
   }catch(Exception|LinkageError unavailable){return false;}
  }
- public static boolean publicAction(String action){return action.equals("companions.open")||action.equals("loot");}
+ public static boolean publicAction(String action){return action.equals("companions.open")||action.equals("loot")||action.equals("top");}
 }
