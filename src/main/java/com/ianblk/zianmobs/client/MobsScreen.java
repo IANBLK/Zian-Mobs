@@ -75,12 +75,12 @@ if(section().equals("companion_upgrades")&&next.get("section").getAsString().equ
    if(warn!=null)lines(g,warn,top+201);else scaleNotice(g);
   }else if(section().equals("zone")&&group.equals("Tamaño")){
    int rx=whole("radiusX"),rz=whole("radiusZ"),above=whole("above"),below=whole("below");if(rx<1||rz<1||above<1||below<0)return;var size=ZoneFit.ofRadii(rx,rz,above,below);
-   g.drawString(font,font.plainSubstrByWidth(ui("Tamaño de la zona: %s × %s bloques, %s de alto",size.x(),size.z(),size.height()),w-24),left+12,top+190,0xFFBBBBBB);
+   g.drawString(font,font.plainSubstrByWidth(ui("Tamaño de la zona: %s × %s bloques, %s de alto",size.x(),size.z(),size.height()),w-24),left+12,top+268,0xFFBBBBBB);
    if(!data.has("mobSizes"))return;var ids=new LinkedHashSet<String>();
    if(values.getOrDefault("encounterMode","CUSTOM").equals("SIMPLE")){String team=values.getOrDefault("repeatTeam",""),boss=values.getOrDefault("extraBoss","");if(!team.isEmpty())ids.addAll(List.of(team.split(",")));if(!boss.isEmpty())ids.add(boss);}
    else try{for(var stage:JsonParser.parseString(values.getOrDefault("stages","[]")).getAsJsonArray())for(var mob:stage.getAsJsonObject().getAsJsonArray("team"))ids.add(mob.getAsString());}catch(RuntimeException ignored){}
    var room=List.of(new ZoneFit.Room("",size.height(),Math.min(size.x(),size.z())));
-   for(String id:ids){if(!data.getAsJsonObject("mobSizes").has(id))continue;var o=data.getAsJsonObject("mobSizes").getAsJsonObject(id);var miss=ZoneFit.first(room,o.get("h").getAsDouble(),o.get("w").getAsDouble());if(miss!=null){String name=o.get("name").getAsString();lines(g,miss.tall()?ui("%s no cabe aquí (mide %.1f de alto; la zona deja %.1f). Sube la altura de la zona o baja su tamaño.",name,miss.mob(),miss.room()):ui("%s no cabe aquí (mide %.1f de ancho; la zona deja %.1f). Amplía los radios de la zona o baja su tamaño.",name,miss.mob(),miss.room()),top+201);break;}}
+   for(String id:ids){if(!data.getAsJsonObject("mobSizes").has(id))continue;var o=data.getAsJsonObject("mobSizes").getAsJsonObject(id);var miss=ZoneFit.first(room,o.get("h").getAsDouble(),o.get("w").getAsDouble());if(miss!=null){String name=o.get("name").getAsString();lines(g,miss.tall()?ui("%s no cabe aquí (mide %.1f de alto; la zona deja %.1f). Sube la altura de la zona o baja su tamaño.",name,miss.mob(),miss.room()):ui("%s no cabe aquí (mide %.1f de ancho; la zona deja %.1f). Amplía los radios de la zona o baja su tamaño.",name,miss.mob(),miss.room()),top+280);break;}}
   }
  }
 }
