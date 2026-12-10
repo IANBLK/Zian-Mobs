@@ -27,6 +27,7 @@ public final class OpAlerts {
   if(server!=null)for(var p:server.getPlayerList().getPlayers())if(isOp(p))p.sendSystemMessage(message);
  }
  static boolean record(String key,Component message){return active.putIfAbsent(key,message)==null;}
+ public static boolean active(String key){return active.containsKey(key);}
  public static void clear(String key){active.remove(key);}
  public static void reset(){active.clear();}
 }

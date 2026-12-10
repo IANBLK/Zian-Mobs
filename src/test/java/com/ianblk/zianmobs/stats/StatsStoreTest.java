@@ -23,6 +23,14 @@ class StatsStoreTest {
     assertEquals(12.5, r.total(A).damageDealt, 1e-9); assertEquals("Ana", r.name(A));
   }
 
+  @Test void hologramNamesAreValidatedAndUnique() {
+    assertEquals("kills-1", StatsStore.uniqueName("kills", List.of()));
+    assertEquals("kills-3", StatsStore.uniqueName("kills", List.of("kills-1", "kills-2", "ab12cd34")));
+    assertTrue(StatsStore.validName("top_1-a")); assertTrue(StatsStore.validName("a".repeat(24)));
+    assertFalse(StatsStore.validName("a".repeat(25))); assertFalse(StatsStore.validName("")); assertFalse(StatsStore.validName("Ab"));
+    assertFalse(StatsStore.validName("a b")); assertFalse(StatsStore.validName(null));
+  }
+
   @Test void rankingOrdersByValueThenNameAndSkipsZeros() {
     var s = open();
     s.add(A, "zoe", 5, 0, 0, 0, 0, 0); s.add(B, "Ana", 5, 0, 0, 0, 0, 0); s.add(C, "Bea", 9, 0, 0, 0, 0, 0);
@@ -81,6 +89,15 @@ class StatsStoreTest {
     var r = open();
     assertEquals(1, r.holograms().size()); assertEquals(A, r.find("ANA"));
     assertTrue(r.removeHologram("h1")); assertEquals(0, open().holograms().size());
+  }
+
+  @Test void movedAndRecategorizedHologramIsSavedWithoutDuplicates() {
+    var s = open();
+    s.addHologram(new StatsStore.Hologram("h1", "minecraft:overworld", 1, 2, 3, "kills"));
+    assertTrue(s.updateHologram("h1", h -> new StatsStore.Hologram(h.id(), h.dimension(), h.x() + 0.5, h.y() + 0.5, h.z(), "jefes")));
+    assertFalse(s.updateHologram("nope", h -> h));
+    var r = open().holograms();
+    assertEquals(1, r.size()); assertEquals(1.5, r.get(0).x()); assertEquals(2.5, r.get(0).y()); assertEquals("jefes", r.get(0).category());
   }
 
   @Test void formatsNumbersAndTime() {

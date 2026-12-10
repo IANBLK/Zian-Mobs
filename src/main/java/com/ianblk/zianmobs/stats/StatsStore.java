@@ -80,9 +80,15 @@ public final class StatsStore {
   int closed=data.season;data.season++;data.seasonStart=System.currentTimeMillis();data.current=new HashMap<>();writer.mark();flush();
   return closed;
  }
+ /** Nombre de holograma: a-z, 0-9, _ y -, de 1 a 24 caracteres (el nombre es el id guardado; los ids antiguos aleatorios siguen valiendo). */
+ public static boolean validName(String name){return name!=null&&name.matches("[a-z0-9_-]{1,24}");}
+ /** Primer {@code <categoria>-<n>} que no esté en {@code taken}. */
+ public static String uniqueName(String category,Collection<String> taken){for(int n=1;;n++){String name=category+"-"+n;if(!taken.contains(name))return name;}}
  public List<Hologram> holograms(){return List.copyOf(data.holograms);}
  public void addHologram(Hologram h){data.holograms.add(h);writer.mark();flush();}
  public boolean removeHologram(String id){boolean removed=data.holograms.removeIf(h->h.id().equals(id));if(removed){writer.mark();flush();}return removed;}
+ /** Sustituye el holograma {@code id} por lo que devuelva {@code change} y lo guarda; false si no existe. */
+ public boolean updateHologram(String id,java.util.function.UnaryOperator<Hologram> change){for(int i=0;i<data.holograms.size();i++)if(data.holograms.get(i).id().equals(id)){data.holograms.set(i,change.apply(data.holograms.get(i)));writer.mark();flush();return true;}return false;}
  public boolean flush(){return writer.flush();}
  public boolean flushIfDirty(){return writer.flushIfDirty();}
 }

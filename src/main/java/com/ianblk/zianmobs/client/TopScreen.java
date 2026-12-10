@@ -14,7 +14,7 @@ public final class TopScreen extends ManagerThemedScreen {
  private static final int W=460,H=354,ROW=18;
  private final JsonObject data;private final Category category;private final boolean season;private int left,top;
  public TopScreen(JsonObject data){super(Component.literal(ui("Top de jugadores")));this.data=data;var found=Category.of(data.get("category").getAsString());category=found==null?Category.KILLS:found;season=data.get("scope").getAsString().equals("season");}
- private static String shortName(Category c){return switch(c){case KILLS->ui("Mobs");case BOSSES->ui("Jefes");case DAMAGE->ui("Daño");case TIME->ui("Tiempo");case DEATHS->ui("Muertes");};}
+ static String shortName(Category c){return switch(c){case KILLS->ui("Mobs");case BOSSES->ui("Jefes");case DAMAGE->ui("Daño");case TIME->ui("Tiempo");case DEATHS->ui("Muertes");};}
  private static String fullName(Category c){return switch(c){case KILLS->ui("Mobs matados");case BOSSES->ui("Jefes matados");case DAMAGE->ui("Daño hecho");case TIME->ui("Tiempo en dungeon");case DEATHS->ui("Muertes");};}
  private static char separator(){return net.minecraft.client.Minecraft.getInstance().getLanguageManager().getSelected().startsWith("es")?'.':',';}
  private void ask(Category c,boolean s){PacketDistributor.sendToServer(new MobsNetwork.Request("top",c.id+":"+(s?"season":"total")));}

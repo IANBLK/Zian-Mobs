@@ -13,8 +13,8 @@ final class SafeZoneSpawn {
  static final class NoRoom extends IllegalStateException{NoRoom(String detail){super(detail);}}
  static void requireRoom(ZoneSpec zone,Mob mob,String mobId,double scale){
   if(zone.first()==null||zone.second()==null)return;
-  double zoneH=Math.abs(zone.first().y()-zone.second().y())+2,zoneW=Math.min(Math.abs(zone.first().x()-zone.second().x()),Math.abs(zone.first().z()-zone.second().z()))+1;
-  if(mob.getBbHeight()>zoneH||mob.getBbWidth()>zoneW)throw new NoRoom(String.format(java.util.Locale.ROOT,"%s · %s ×%s · %.1f×%.1f / %.1f×%.1f",zone.name(),mobId,scale,mob.getBbHeight(),mob.getBbWidth(),zoneH,zoneW));
+  double zoneH=com.ianblk.zianmobs.core.ZoneFit.height(zone.first().y(),zone.second().y()),zoneW=com.ianblk.zianmobs.core.ZoneFit.width(zone.first().x(),zone.first().z(),zone.second().x(),zone.second().z());
+  if(!com.ianblk.zianmobs.core.ZoneFit.fits(mob.getBbHeight(),mob.getBbWidth(),zoneH,zoneW))throw new NoRoom(String.format(java.util.Locale.ROOT,"%s · %s ×%s · %.1f×%.1f / %.1f×%.1f",zone.name(),mobId,scale,mob.getBbHeight(),mob.getBbWidth(),zoneH,zoneW));
  }
  static Point find(ServerLevel world,ZoneSpec zone,Mob mob,List<AABB> occupied){
   if(!zone.autoSpawn()){for(var point:zone.points())if(safe(world,zone,mob,point,occupied))return point;return null;}

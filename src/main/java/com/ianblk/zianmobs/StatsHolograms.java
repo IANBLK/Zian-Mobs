@@ -17,6 +17,8 @@ public final class StatsHolograms {
  public boolean owns(UUID uuid){return displays.values().stream().anyMatch(e->e.getUUID().equals(uuid));}
  public void clear(){displays.values().forEach(net.minecraft.world.entity.Entity::discard);displays.clear();}
  public void remove(String id){var d=displays.remove(id);if(d!=null)d.discard();}
+ /** Mueve la entidad ya creada a su nueva posición; si cambia de dimensión la descarta y {@link #update} la crea en la nueva. */
+ public void moved(String id,boolean sameDimension,double x,double y,double z){var d=displays.get(id);if(d==null)return;if(!sameDimension||d.isRemoved()){remove(id);return;}d.moveTo(x,y,z,0,0);}
  static String text(Category category,List<StatsStore.Row> rows,int season){
   var parts=new ArrayList<Object>();
   parts.add(Map.of("translate","message.zianmobs.stats.holo.title","fallback","Top · %s · temporada %s","with",List.of(Map.of("translate",category.key(),"fallback",category.es),String.valueOf(season)),"color","gold","bold",true));
