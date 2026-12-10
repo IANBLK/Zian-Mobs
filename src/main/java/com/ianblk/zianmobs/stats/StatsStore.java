@@ -17,10 +17,12 @@ public final class StatsStore {
  public record Hologram(String id,String dimension,double x,double y,double z,String category){}
  private static final class Data{int formatVersion=FORMAT;int season=1;long seasonStart;Map<UUID,PlayerStats> total=new HashMap<>(),current=new HashMap<>();Map<UUID,String> names=new HashMap<>();List<Hologram> holograms=new ArrayList<>();}
  private static final class Archive{int formatVersion=FORMAT;int season;long seasonStart,seasonEnd;Map<UUID,PlayerStats> stats;Map<UUID,String> names;}
+ private static final java.util.regex.Pattern VALID_DIM=java.util.regex.Pattern.compile("([a-z0-9_.-]+:)?[a-z0-9/._-]+");
+ private static final com.google.gson.Gson COMPACT=new com.google.gson.GsonBuilder().disableHtmlEscaping().create();
  private final Path file;private final Consumer<String> warn;private final WriteBehind writer;private Data data;private boolean readOnly;
  public StatsStore(Path file,Consumer<String> warn){
   this.file=file;this.warn=warn;
-  writer=new WriteBehind(()->{if(!readOnly)AtomicJson.write(file,data);},e->warn.accept("No se pudo guardar stats.json; se reintentará: "+e),()->{});
+  writer=new WriteBehind(()->{if(!readOnly){data.total.values().forEach(PlayerStats::clean);data.current.values().forEach(PlayerStats::clean);AtomicJson.writeEncoded(file,COMPACT.toJson(data));}},e->warn.accept("No se pudo guardar stats.json; se reintentará: "+e),()->{});
   load();
  }
  private void load(){
@@ -32,7 +34,7 @@ public final class StatsStore {
    else if(read.formatVersion<1)throw new IOException("Versión inválida");
    if(read.total==null)read.total=new HashMap<>();if(read.current==null)read.current=new HashMap<>();if(read.names==null)read.names=new HashMap<>();if(read.holograms==null)read.holograms=new ArrayList<>();
    read.total.values().removeIf(Objects::isNull);read.current.values().removeIf(Objects::isNull);read.total.values().forEach(PlayerStats::clean);read.current.values().forEach(PlayerStats::clean);
-   read.holograms.removeIf(h->h==null||h.id()==null||h.dimension()==null||Category.of(String.valueOf(h.category()))==null);
+   read.holograms.removeIf(h->h==null||h.id()==null||h.dimension()==null||!VALID_DIM.matcher(h.dimension()).matches()||Category.of(String.valueOf(h.category()))==null);
    if(read.season<1)read.season=1;
    data=read;
   }catch(IOException|RuntimeException error){

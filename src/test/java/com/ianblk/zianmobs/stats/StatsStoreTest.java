@@ -93,4 +93,12 @@ class StatsStoreTest {
     assertEquals("1.200 h 0 min", StatsFormat.time(1200 * 3600L, '.'));
     assertEquals("0", StatsFormat.value(Category.DAMAGE, 0, '.'));
   }
+
+  @Test void nonFiniteDamageDoesNotBreakSerialization() {
+    var s = open();
+    s.add(A, "Ana", 1, 0, 0, 0, Double.POSITIVE_INFINITY, Double.NaN);
+    assertTrue(s.flush());
+    var r = open();
+    assertEquals(1, r.total(A).mobKills); assertEquals(0, r.total(A).damageDealt, 1e-9);
+  }
 }

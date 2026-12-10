@@ -13,6 +13,7 @@ public final class StatsHolograms {
  public static final String TAG="ZianMobsTop";
  public static final int MAX=16,ROWS=5;
  private final Map<String,ZoneHolograms.Label> displays=new HashMap<>();
+ private final Set<String> warned=new HashSet<>();
  public boolean owns(UUID uuid){return displays.values().stream().anyMatch(e->e.getUUID().equals(uuid));}
  public void clear(){displays.values().forEach(net.minecraft.world.entity.Entity::discard);displays.clear();}
  public void remove(String id){var d=displays.remove(id);if(d!=null)d.discard();}
@@ -28,7 +29,9 @@ public final class StatsHolograms {
   var wanted=new HashSet<String>();
   for(var spec:store.holograms()){
    var category=Category.of(spec.category());
-   var level=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,net.minecraft.resources.ResourceLocation.parse(spec.dimension())));
+   var location=net.minecraft.resources.ResourceLocation.tryParse(spec.dimension());
+   if(location==null){if(!warned.contains(spec.id())){warned.add(spec.id());ZianMobs.LOGGER.warn("[stats] holograma {} con dimensión inválida '{}'; se omite",spec.id(),spec.dimension());}continue;}
+   var level=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,location));
    wanted.add(spec.id());if(category==null||level==null)continue;
    var block=BlockPos.containing(spec.x(),spec.y(),spec.z());if(!level.getChunkSource().hasChunk(block.getX()>>4,block.getZ()>>4))continue;
    var display=displays.get(spec.id());boolean fresh=display==null||display.isRemoved()||display.level()!=level;

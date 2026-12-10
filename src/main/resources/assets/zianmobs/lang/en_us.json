@@ -877,6 +877,7 @@
   "message.zianmobs.stats.holo.title": "Top · %s · season %s",
   "message.zianmobs.stats.holo.empty": "No data yet",
   "message.zianmobs.stats.unavailable": "Statistics are not available",
+  "message.zianmobs.stats.readonly_warning": "Statistics are read-only: check the server log and the file world/data/zianmobs/stats.json",
   "error.zianmobs.stats.category": "Unknown category: use kills, jefes, dano, tiempo or muertes",
   "error.zianmobs.stats.scope": "Unknown scope: use temporada or total",
   "error.zianmobs.stats.player": "No statistics for %s",

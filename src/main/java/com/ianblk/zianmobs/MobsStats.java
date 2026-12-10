@@ -9,6 +9,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.*;
+import net.neoforged.bus.api.EventPriority;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -31,15 +32,16 @@ public final class MobsStats {
  private final Zones zones;private StatsStore store;private int ticks;
  private final StatsHolograms holograms=new StatsHolograms();
  private final Map<String,Cached> cache=new HashMap<>();private final Map<UUID,Long> requests=new HashMap<>();
- private boolean confirmReset;private long confirmUntil;
+ private String confirmBy;private long confirmUntil;
  MobsStats(Zones zones){
   this.zones=zones;var bus=NeoForge.EVENT_BUS;
   bus.addListener((ServerStartedEvent e)->{try{store=new StatsStore(e.getServer().getWorldPath(LevelResource.ROOT).resolve("data/zianmobs/stats.json"),m->ZianMobs.LOGGER.warn("[stats] {}",m));}catch(RuntimeException error){store=null;ZianMobs.LOGGER.error("Estadísticas desactivadas; archivos conservados",error);}});
   bus.addListener((ServerStoppingEvent e)->{if(store!=null)store.flush();});
   bus.addListener((ServerStoppedEvent e)->{holograms.clear();store=null;cache.clear();requests.clear();});
   bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e)->requests.remove(e.getEntity().getUUID()));
+  bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e)->{if(store!=null&&store.readOnly()&&e.getEntity() instanceof ServerPlayer p&&MobsPermissions.allows(p,"admin.stats"))p.sendSystemMessage(Component.translatableWithFallback("message.zianmobs.stats.readonly_warning","Las estadísticas están en solo lectura: revisa el log del servidor y el archivo world/data/zianmobs/stats.json").withStyle(net.minecraft.ChatFormatting.RED));});
   bus.addListener(this::tick);
-  bus.addListener(this::death);
+  bus.addListener(EventPriority.LOWEST,(LivingDeathEvent e)->death(e));
   bus.addListener(this::damage);
   bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e)->{if(!e.getLevel().isClientSide&&e.getEntity().getPersistentData().getBoolean(StatsHolograms.TAG)&&!holograms.owns(e.getEntity().getUUID()))e.setCanceled(true);});
  }
@@ -57,13 +59,12 @@ public final class MobsStats {
   ticks++;
   try{
    if(ticks%20==0&&ready())for(var p:event.getServer().getPlayerList().getPlayers())if(p.isAlive()&&!p.isSpectator()&&!p.isCreative()&&inEncounter(p))store.add(p.getUUID(),p.getGameProfile().getName(),0,0,0,1,0,0);
-   if(ticks%100==0)holograms.update(event.getServer(),store,this::sorted,ticks%1200==0);
-   if(ticks%1200==0)store.flushIfDirty();
+   try{if(ticks%100==0)holograms.update(event.getServer(),store,this::sorted,ticks%1200==0);}finally{if(ticks%1200==0)store.flushIfDirty();}
   }catch(RuntimeException error){ZianMobs.LOGGER.error("Fallo en las estadísticas; el servidor continúa",error);}
  }
  private void death(LivingDeathEvent e){
   if(!ready()||e.getEntity().level().isClientSide())return;
-  var entity=e.getEntity();var attacker=e.getSource().getEntity();
+  if(e.isCanceled())return;var entity=e.getEntity();var attacker=e.getSource().getEntity();
   try{
    if(entity instanceof ServerPlayer player){if(attacker!=null&&tagged(attacker)||inEncounter(player))store.add(player.getUUID(),player.getGameProfile().getName(),0,0,1,0,0,0);return;}
    if(!(attacker instanceof ServerPlayer killer)||!(entity instanceof Mob mob)||!tagged(mob))return;
@@ -73,7 +74,7 @@ public final class MobsStats {
   }catch(RuntimeException error){ZianMobs.LOGGER.error("No se pudo contar la muerte en las estadísticas",error);}
  }
  private void damage(LivingDamageEvent.Post e){
-  float amount=e.getNewDamage();if(amount<=0||store==null||e.getEntity().level().isClientSide())return;
+  float amount=e.getNewDamage();if(!Float.isFinite(amount)||amount<=0||store==null||e.getEntity().level().isClientSide())return;
   var attacker=e.getSource().getEntity();
   if(attacker instanceof ServerPlayer p){if(e.getEntity()!=p&&tagged(e.getEntity()))store.add(p.getUUID(),p.getGameProfile().getName(),0,0,0,0,amount,0);}
   else if(e.getEntity() instanceof ServerPlayer p&&attacker!=null&&tagged(attacker))store.add(p.getUUID(),p.getGameProfile().getName(),0,0,0,0,0,amount);
@@ -118,17 +119,18 @@ public final class MobsStats {
  /** /zianmobs stats ... (administración). */
  LiteralArgumentBuilder<CommandSourceStack> statsCommand(){
   return Commands.literal("stats").requires(s->MobsPermissions.allows(s,"admin.stats"))
-   .then(Commands.literal("reset-temporada").executes(c->guard(c.getSource(),()->{writable();confirmReset=true;confirmUntil=System.currentTimeMillis()+60000;c.getSource().sendSuccess(()->Component.translatableWithFallback("message.zianmobs.stats.reset.confirm","Esto cierra la temporada %s y empieza otra de cero; los totales no cambian y se guarda una copia. Repite con /zianmobs stats reset-temporada confirmar en menos de un minuto.",store.season()),false);}))
+   .then(Commands.literal("reset-temporada").executes(c->guard(c.getSource(),()->{writable();confirmBy=requester(c.getSource());confirmUntil=System.currentTimeMillis()+60000;c.getSource().sendSuccess(()->Component.translatableWithFallback("message.zianmobs.stats.reset.confirm","Esto cierra la temporada %s y empieza otra de cero; los totales no cambian y se guarda una copia. Repite con /zianmobs stats reset-temporada confirmar en menos de un minuto.",store.season()),false);}))
     .then(Commands.literal("confirmar").executes(c->guard(c.getSource(),()->reset(c.getSource())))))
    .then(Commands.literal("ver").then(Commands.argument("jugador",StringArgumentType.word()).suggests((c,b)->SharedSuggestionProvider.suggest(store==null?List.<String>of():store.names(),b)).executes(c->guard(c.getSource(),()->view(c.getSource(),StringArgumentType.getString(c,"jugador"))))))
    .then(Commands.literal("holograma")
     .then(Commands.literal("poner").then(Commands.argument("categoria",StringArgumentType.word()).suggests((c,b)->suggestCategories(b)).executes(c->guard(c.getSource(),()->place(c.getSource().getPlayerOrException(),category(c))))))
     .then(Commands.literal("quitar").executes(c->guard(c.getSource(),()->unplace(c.getSource().getPlayerOrException())))));
  }
+ private static String requester(CommandSourceStack s){return s.getEntity()==null?"console":s.getEntity().getUUID().toString();}
  private void writable(){if(store.readOnly())throw new Say("error.zianmobs.stats.readonly","stats.json es de una versión futura o no se pudo leer: modo solo lectura, no se puede cambiar");}
  private void reset(CommandSourceStack source)throws Exception{
-  writable();if(!confirmReset||System.currentTimeMillis()>confirmUntil)throw new Say("error.zianmobs.stats.reset.unconfirmed","Primero usa /zianmobs stats reset-temporada y confirma en menos de un minuto");
-  confirmReset=false;int opening=store.season();
+  writable();if(!requester(source).equals(confirmBy)||System.currentTimeMillis()>confirmUntil)throw new Say("error.zianmobs.stats.reset.unconfirmed","Primero usa /zianmobs stats reset-temporada y confirma en menos de un minuto");
+  confirmBy=null;int opening=store.season();
   try{int closed=store.resetSeason(zones.server.getWorldPath(LevelResource.ROOT).resolve("data/zianmobs"));cache.clear();
    ZianMobs.LOGGER.info("[ZIAN-AUDIT] stats season reset closed={} by={} uuid={}",closed,source.getTextName(),source.getEntity()==null?"console":source.getEntity().getUUID());
    source.sendSuccess(()->Component.translatableWithFallback("message.zianmobs.stats.reset.done","Temporada %s cerrada y guardada en stats-season-%s.json. Empieza la temporada %s.",closed,closed,closed+1),true);
