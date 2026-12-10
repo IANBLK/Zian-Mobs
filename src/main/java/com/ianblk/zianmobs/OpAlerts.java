@@ -16,6 +16,7 @@ public final class OpAlerts {
  private static final Map<String,String> FALLBACK=Map.of(
   "message.zianmobs.alert.zones_unavailable","Zian Mobs: las zonas están desactivadas (%s). Revisa el registro del servidor; los archivos se conservaron.",
   "message.zianmobs.alert.journal_full","Zian Mobs: el diario de premios no admite más reclamaciones (%s). Los objetos de los mobs no se borran hasta que se resuelva.",
+  "message.zianmobs.alert.zone_no_room","Zian Mobs: una criatura no cabe en su zona con su tamaño (%s; alto×ancho de la criatura / de la zona). Sube la altura de la zona o baja el tamaño en Criaturas → Combate.",
   "message.zianmobs.alert.zone_review","Zian Mobs: la zona %s está en revisión. Comprueba los premios y cancélala desde la administración.",
   "message.zianmobs.alert.companions_unavailable","Zian Mobs: los compañeros están desactivados (%s). Revisa el registro del servidor.",
   "message.zianmobs.alert.companions_write","Zian Mobs: no se pudo guardar companions.json (%s). Se reintentará cada 30 segundos; revisa el disco.");

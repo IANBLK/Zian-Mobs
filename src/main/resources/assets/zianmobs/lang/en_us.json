@@ -448,6 +448,7 @@
   "message.zianmobs.operation_done": "Zian Mobs: operation completed.",
   "message.zianmobs.alert.zones_unavailable": "Zian Mobs: zones are disabled (%s). Check the server log; the files were preserved.",
   "message.zianmobs.alert.journal_full": "Zian Mobs: the reward journal cannot accept more claims (%s). Mob drops are kept until this is resolved.",
+  "message.zianmobs.alert.zone_no_room": "Zian Mobs: a creature does not fit in its zone at its size (%s; creature height×width / zone). Raise the zone height or lower the size in Creatures → Combat.",
   "message.zianmobs.alert.zone_review": "Zian Mobs: zone %s is under review. Check the rewards and cancel it from the admin panel.",
   "message.zianmobs.alert.companions_unavailable": "Zian Mobs: companions are disabled (%s). Check the server log.",
   "message.zianmobs.alert.companions_write": "Zian Mobs: could not save companions.json (%s). It will be retried every 30 seconds; check the disk.",
