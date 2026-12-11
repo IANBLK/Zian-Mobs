@@ -9,6 +9,13 @@ import java.util.*;
 /** Loaded ground only: no hazards, fluids, overlapping bodies or forced chunk loading. */
 final class SafeZoneSpawn {
  private static final Set<net.minecraft.world.level.block.Block> hazards=Set.of(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK,net.minecraft.world.level.block.Blocks.CACTUS,net.minecraft.world.level.block.Blocks.CAMPFIRE,net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE,net.minecraft.world.level.block.Blocks.FIRE,net.minecraft.world.level.block.Blocks.SOUL_FIRE,net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH,net.minecraft.world.level.block.Blocks.POWDER_SNOW);
+ /** The mob (already scaled) is taller or wider than the whole zone: no spot can ever fit it. */
+ static final class NoRoom extends IllegalStateException{NoRoom(String detail){super(detail);}}
+ static void requireRoom(ZoneSpec zone,Mob mob,String mobId,double scale){
+  if(zone.first()==null||zone.second()==null)return;
+  double zoneH=com.ianblk.zianmobs.core.ZoneFit.height(zone.first().y(),zone.second().y()),zoneW=com.ianblk.zianmobs.core.ZoneFit.width(zone.first().x(),zone.first().z(),zone.second().x(),zone.second().z());
+  if(!com.ianblk.zianmobs.core.ZoneFit.fits(mob.getBbHeight(),mob.getBbWidth(),zoneH,zoneW))throw new NoRoom(String.format(java.util.Locale.ROOT,"%s · %s ×%s · %.1f×%.1f / %.1f×%.1f",zone.name(),mobId,scale,mob.getBbHeight(),mob.getBbWidth(),zoneH,zoneW));
+ }
  static Point find(ServerLevel world,ZoneSpec zone,Mob mob,List<AABB> occupied){
   if(!zone.autoSpawn()){for(var point:zone.points())if(safe(world,zone,mob,point,occupied))return point;return null;}
   int minX=(int)Math.floor(Math.min(zone.first().x(),zone.second().x())),maxX=(int)Math.floor(Math.max(zone.first().x(),zone.second().x())),minZ=(int)Math.floor(Math.min(zone.first().z(),zone.second().z())),maxZ=(int)Math.floor(Math.max(zone.first().z(),zone.second().z())),minY=(int)Math.floor(Math.min(zone.first().y(),zone.second().y())),maxY=(int)Math.floor(Math.max(zone.first().y(),zone.second().y()))+1;

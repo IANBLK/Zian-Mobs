@@ -41,7 +41,7 @@ public final class ContentRetirement {
   for(var old:List.copyOf(mobs.values())){
    var equipment=new LinkedHashMap<>(old.equipment());equipment.values().removeIf(retired);String reward=loot.containsKey(old.loot())?old.loot():"";
    if(!equipment.equals(old.equipment())||!reward.equals(old.loot()))affectedMobs.add(old.id());
-   mobs.put(old.id(),new MobSpec(old.id(),old.name(),old.entity(),old.health(),old.damage(),old.armor(),old.toughness(),old.knockback(),old.effects(),equipment,reward,old.boss()));
+   mobs.put(old.id(),new MobSpec(old.id(),old.name(),old.entity(),old.health(),old.damage(),old.armor(),old.toughness(),old.knockback(),old.effects(),equipment,reward,old.boss(),old.scale()));
   }
   var affected=new HashSet<String>();
   for(var old:before.zones().values()){

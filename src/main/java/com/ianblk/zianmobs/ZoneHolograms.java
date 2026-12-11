@@ -10,7 +10,7 @@ import java.util.*;
 /** Manager's local text displays, owned by Mobs; no chunk tickets or saved duplicate entities. */
 public final class ZoneHolograms {
  public static final String TAG="ZianMobsCountdown";
- private static final class Label extends Display.TextDisplay {
+ static final class Label extends Display.TextDisplay {
   Label(net.minecraft.world.level.Level level){super(EntityType.TEXT_DISPLAY,level);}
   void text(CompoundTag tag){super.readAdditionalSaveData(tag);}
   @Override public boolean shouldBeSaved(){return false;}
