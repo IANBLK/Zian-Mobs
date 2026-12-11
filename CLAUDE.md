@@ -22,3 +22,5 @@ Jefes, zonas, recompensas y compañeros (`companions`). No depende de Cobblemon.
 - `CompanionPublicAccess.ROOTS`: no añadir raíces nuevas (duplicaría el comando). Raíces con puente: `companions`, `ziancompanions`, `companeros` (y `zianmobs` en `BRIDGE_ROOTS`).
 - `YouerUxSmoke`: no se borra; si se mueve a pruebas debe seguir ejecutándose (`-Dzian.ux.smoke=true`, mundo `mobs-smoke-ux`) y pasar tras cada lote.
 - Assets con marca (D3): son packs públicos usados con créditos; **no se retiran ni se reemplazan**.
+- Tamaño de mobs y NPC de combate: 0,5 a 8 (`MobScale`, atributo SCALE); un mob que no cabe en su zona avisa a los OP (`ZoneFit`).
+- Estadísticas (`MobsStats`, `stats/`, `stats.json` con `formatVersion`; si es futura queda solo lectura): total y temporada. `/zianmobs top [categoría] [temporada|total]` (nodo `top`, pestaña Top) y `/zianmobs stats` (`admin.stats`: ver, reset-temporada con confirmar, holograma poner/mover/ajustar/quitar/ir/lista, categoría). Hologramas del ranking en `StatsHolograms`, panel «Hologramas del ranking»; el editor de criaturas y zonas muestra nombre e id, cabe/no cabe y estado.
