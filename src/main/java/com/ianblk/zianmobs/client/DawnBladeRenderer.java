@@ -8,6 +8,6 @@ public final class DawnBladeRenderer extends GeoItemRenderer<DawnBlade> {
  public DawnBladeRenderer(){super(new GeoModel<>(){
   public ResourceLocation getModelResource(DawnBlade item){return ResourceLocation.fromNamespaceAndPath("zianmobs","geo/dawn_blade.geo.json");}
   public ResourceLocation getTextureResource(DawnBlade item){return ResourceLocation.fromNamespaceAndPath("zianmobs","textures/item/dawn_blade.png");}
-  public ResourceLocation getAnimationResource(DawnBlade item){return ResourceLocation.fromNamespaceAndPath("zianmobs","animations/dawn_blade.animation.json");}
+  public ResourceLocation getAnimationResource(DawnBlade item){return ResourceLocation.fromNamespaceAndPath("zianmobs","animations/static_model.animation.json");}
  });}
 }
