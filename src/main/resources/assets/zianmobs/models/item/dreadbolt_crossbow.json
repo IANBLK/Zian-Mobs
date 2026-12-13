@@ -1,0 +1,39 @@
+{
+  "_comment": "shortcut: el mismo modelo en todos los estados; dibujar cuadros de tensado o carga propios si se quiere animar",
+  "parent": "zianmobs:item/dreadbolt_crossbow_model",
+  "overrides": [
+    {
+      "predicate": {
+        "pulling": 1
+      },
+      "model": "zianmobs:item/dreadbolt_crossbow_model"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.58
+      },
+      "model": "zianmobs:item/dreadbolt_crossbow_model"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 1
+      },
+      "model": "zianmobs:item/dreadbolt_crossbow_model"
+    },
+    {
+      "predicate": {
+        "charged": 1
+      },
+      "model": "zianmobs:item/dreadbolt_crossbow_model"
+    },
+    {
+      "predicate": {
+        "charged": 1,
+        "firework": 1
+      },
+      "model": "zianmobs:item/dreadbolt_crossbow_model"
+    }
+  ]
+}
