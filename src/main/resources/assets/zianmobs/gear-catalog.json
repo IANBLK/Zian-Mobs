@@ -414,5 +414,13 @@
     "model": "zianmobs:item/dreadbolt_crossbow",
     "pack": "Nightfall",
     "material": "NETHERITE"
+  },
+  {
+    "id": "dawn_blade",
+    "name": "✦ Hoja del Alba",
+    "kind": "GEO_SWORD",
+    "model": "zianmobs:item/dawn_blade",
+    "pack": "Nightfall",
+    "material": "NETHERITE"
   }
 ]
