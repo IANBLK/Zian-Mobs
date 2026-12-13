@@ -51,7 +51,7 @@ public final class DeadTravelerSkeleton extends Monster implements GeoEntity {
   if(stun>0){stun--;getNavigation().stop();setDeltaMovement(0,getDeltaMovement().y,0);return;}
   if(blocking()){getNavigation().stop();if(--blockTicks<=0){setBlocking(false);stun=STUN_TICKS;blockCooldown=200;triggerAnim("main","block_stop");}return;}
   var target=getTarget();
-  if(attackTicks<0){if(target!=null&&blockCooldown==0&&distanceToSqr(target)<=36&&hasLineOfSight(target)&&random.nextInt(60)==0){shieldHits=0;blockTicks=BLOCK_TICKS;setBlocking(true);}return;}
+  if(attackTicks<0){if(target!=null&&blockCooldown==0&&random.nextInt(60)==0&&distanceToSqr(target)<=36&&getSensing().hasLineOfSight(target)){shieldHits=0;blockTicks=BLOCK_TICKS;setBlocking(true);}return;}
   getNavigation().stop();
   if(victim!=null&&victim.isAlive())getLookControl().setLookAt(victim,30,30);
   if(++attackTicks==Tuning.attack(asset()).windup())impact();
