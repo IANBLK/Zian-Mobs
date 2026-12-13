@@ -29,6 +29,17 @@ Minecraft 1.21.1, Java 21, NeoForge 21.1.259+ for Minecraft 1.21.1, and GeckoLib
 ## License and artwork
 Original code uses MIT; third-party art remains under its separate notices and permissions. The maintainer identifies https://es.namemc.com/ as the source of the 27 additional NPC skins and states they are publicly distributed. This does not attribute authorship to NameMC or Zian and does not relicense those skins as MIT. GeckoLib is a separate required dependency; SQLite is bundled privately.
 
+### Blockbench Workshop models / Modelos de Blockbench Workshop
+Models from Blockbench Workshop (blockbenchworkshop.com), Workshop Standard License v3. The source `.bbmodel` files are not redistributed; only the exported game files are included. / Modelos de Blockbench Workshop (blockbenchworkshop.com), Workshop Standard License v3. Los archivos `.bbmodel` originales no se redistribuyen; solo van los archivos exportados que usa el juego.
+
+- Duskfang Sword, Grimhew Axe, Gravedigger Pickaxe, Voidpiercer Spear, Nightfall Bow, Dreadbolt Crossbow: original models of the same names (items `duskfang_sword`, `grimhew_axe`, `gravedigger_pickaxe`, `voidpiercer_spear`, `nightfall_bow`, `dreadbolt_crossbow`).
+- Anglerfish Armor: original model "Anglerfish Armor" (items `anglerfish_*`).
+- Succubus: original model "Succubus" (entity `succubus`, with its glowmask).
+- Dead Traveler Skeleton: original model of the same name (entity `dead_traveler_skeleton`; sword and buckler textures merged into one atlas).
+- Dawn Blade (`dawn_blade`): derived from the original model "Trollhunters Sword of Daylight", renamed and with its texture recolored to silver and violet.
+
+These items are not craftable; they drop rarely from the Succubus and the Dead Traveler Skeleton (default drop tables, editable in the game).
+
 ## Latest update — 0.3.2
 
 Unified custom mobs, bosses, dungeon zones, mob/boss reward tables, waves and ordered encounters in Zian Mobs, with guarded preview/import of legacy Manager definitions. Simple zones repeat the selected mob group for 1–16 waves: 1–3 initial mobs, +2 per additional player, maximum 8, with separate wave and zone-reuse delays and an optional final boss. Advanced encounters can interleave waves and bosses. Restored the center-floor marker and matching region preview; saved spawn points support slabs and one-block suspended platforms. NPC skin selectors include named appearances. Companion owners can now set a free personal name of up to 32 Unicode characters, search by nickname and restore the original name. Names persist separately without changing health, stats, cooldowns or collection ownership. Protocol mobs-ux-12: update both sides.
