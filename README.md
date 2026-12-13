@@ -36,7 +36,7 @@ Models from Blockbench Workshop (blockbenchworkshop.com), Workshop Standard Lice
 - Anglerfish Armor: original model "Anglerfish Armor" (items `anglerfish_*`).
 - Succubus: original model "Succubus" (entity `succubus`, with its glowmask).
 - Dead Traveler Skeleton: original model of the same name (entity `dead_traveler_skeleton`; sword and buckler textures merged into one atlas).
-- Dawn Blade (`dawn_blade`): derived from the original model "Trollhunters Sword of Daylight", renamed and with its texture recolored to silver and violet.
+- Dawn Blade (`dawn_blade`): sword model from Blockbench Workshop, renamed and retextured as Hoja del Alba / Dawn Blade (texture recolored to silver and violet).
 
 These items are not craftable; they drop rarely from the Succubus and the Dead Traveler Skeleton (default drop tables, editable in the game).
 
