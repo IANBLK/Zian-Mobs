@@ -24,7 +24,7 @@ final class ModelMobDefaults {
  }
  static Map<String,LootSpec> loot(){
   var loot=new LinkedHashMap<String,LootSpec>();
-  loot.put("succubus_loot",new LootSpec("succubus_loot","MOB",1,List.of(drop("dawn_blade"),drop("nightfall_bow"),drop("anglerfish_helmet"),drop("anglerfish_chestplate"),drop("anglerfish_leggings"),drop("anglerfish_boots")),"",true));
+  loot.put("succubus_loot",new LootSpec("succubus_loot","MOB",1,List.of(drop("nightfall_bow"),drop("duskfang_sword"),drop("voidpiercer_spear")),"",true));
   loot.put("dead_traveler_loot",new LootSpec("dead_traveler_loot","MOB",1,List.of(drop("duskfang_sword"),drop("grimhew_axe"),drop("gravedigger_pickaxe"),drop("voidpiercer_spear"),drop("dreadbolt_crossbow")),"",true));
   return loot;
  }

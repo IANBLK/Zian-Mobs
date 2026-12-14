@@ -33,10 +33,8 @@ Original code uses MIT; third-party art remains under its separate notices and p
 Models from Blockbench Workshop (blockbenchworkshop.com), Workshop Standard License v3. The source `.bbmodel` files are not redistributed; only the exported game files are included. / Modelos de Blockbench Workshop (blockbenchworkshop.com), Workshop Standard License v3. Los archivos `.bbmodel` originales no se redistribuyen; solo van los archivos exportados que usa el juego.
 
 - Duskfang Sword, Grimhew Axe, Gravedigger Pickaxe, Voidpiercer Spear, Nightfall Bow, Dreadbolt Crossbow: original models of the same names (items `duskfang_sword`, `grimhew_axe`, `gravedigger_pickaxe`, `voidpiercer_spear`, `nightfall_bow`, `dreadbolt_crossbow`).
-- Anglerfish Armor: original model "Anglerfish Armor" (items `anglerfish_*`).
 - Succubus: original model "Succubus" (entity `succubus`, with its glowmask).
 - Dead Traveler Skeleton: original model of the same name (entity `dead_traveler_skeleton`; sword and buckler textures merged into one atlas).
-- Dawn Blade (`dawn_blade`): sword model from Blockbench Workshop, renamed and retextured as Hoja del Alba / Dawn Blade (texture recolored to silver and violet).
 
 These items are not craftable; they drop rarely from the Succubus and the Dead Traveler Skeleton (default drop tables, editable in the game).
 

@@ -958,17 +958,11 @@
   "item.zianmobs.voidpiercer_spear": "✦ Voidpiercer Spear",
   "item.zianmobs.nightfall_bow": "✦ Nightfall Bow",
   "item.zianmobs.dreadbolt_crossbow": "✦ Dreadbolt Crossbow",
-  "item.zianmobs.dawn_blade": "✦ Dawn Blade",
-  "item.zianmobs.anglerfish_helmet": "✦ Anglerfish Helmet",
-  "item.zianmobs.anglerfish_chestplate": "✦ Anglerfish Chestplate",
-  "item.zianmobs.anglerfish_leggings": "✦ Anglerfish Leggings",
-  "item.zianmobs.anglerfish_boots": "✦ Anglerfish Boots",
   "entity.zianmobs.succubus": "Succubus",
   "item.zianmobs.succubus_spawn_egg": "Succubus Spawn Egg",
   "entity.zianmobs.dead_traveler_skeleton": "Dead Traveler Skeleton",
   "item.zianmobs.dead_traveler_skeleton_spawn_egg": "Dead Traveler Skeleton Spawn Egg",
   "lore.zianmobs.collection.nightfall": "✧ Relics of the Dusk",
   "lore.zianmobs.first.nightfall": "Forged where the night never ends.",
-  "lore.zianmobs.anglerfish.armor": "Its light lures what lurks in the deep.",
   "message.zianmobs.alert.models_not_seeded": "Zian Mobs: the Succubus and Dead Traveler Skeleton were not added because the limit of %s mobs or loot tables was reached."
 }
