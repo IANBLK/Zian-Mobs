@@ -36,7 +36,7 @@ Models from Blockbench Workshop (blockbenchworkshop.com), Workshop Standard Lice
 - Succubus: original model "Succubus" (entity `succubus`, with its glowmask).
 - Dead Traveler Skeleton: original model of the same name (entity `dead_traveler_skeleton`; sword and buckler textures merged into one atlas).
 
-These items are not craftable; they drop rarely from the Succubus and the Dead Traveler Skeleton (default drop tables, editable in the game).
+These items are not craftable and have no default source: assign them from the dungeon and loot editors.
 
 ## Latest update — 0.3.2
 

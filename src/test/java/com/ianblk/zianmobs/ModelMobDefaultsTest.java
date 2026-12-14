@@ -6,12 +6,10 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class ModelMobDefaultsTest{
- @Test void defaultsFormAValidConfigWithOnlyRareKnownDrops()throws Exception{
-  var config=new Zones.Config(7,ModelMobDefaults.mobs(),ModelMobDefaults.loot(),Map.of());
+ @Test void defaultsFormAValidConfigWithoutDrops(){
+  var config=new Zones.Config(7,ModelMobDefaults.mobs(),Map.of(),Map.of());
   assertEquals(Set.of("succubus","dead_traveler_skeleton"),config.mobs().keySet());
-  Set<String> known=new HashSet<String>();
-  try(var in=new InputStreamReader(getClass().getResourceAsStream("/assets/zianmobs/gear-catalog.json"),StandardCharsets.UTF_8)){JsonParser.parseReader(in).getAsJsonArray().forEach(e->known.add(e.getAsJsonObject().get("id").getAsString()));}
-  for(var loot:config.loot().values()){assertTrue(loot.independent());for(var entry:loot.entries()){assertTrue(entry.weight()<=10);var id=entry.item().replaceAll(".*zianmobs:([a-z_]+).*","$1");assertTrue(known.contains(id),id);}}
+  config.mobs().values().forEach(m->assertEquals("",m.loot()));
  }
  private static Zones.Config empty(){return new Zones.Config(7,Map.of(),Map.of(),Map.of());}
  @Test void seedsOnceAndNeverOverwritesAdminEntries(){
@@ -20,7 +18,7 @@ class ModelMobDefaultsTest{
   var seeded=ModelMobDefaults.seedIfNeeded(config,false);
   assertNotSame(config,seeded);
   assertSame(admin,seeded.mobs().get("succubus"));
-  assertTrue(seeded.mobs().containsKey("dead_traveler_skeleton"));assertEquals(2,seeded.loot().size());
+  assertTrue(seeded.mobs().containsKey("dead_traveler_skeleton"));assertTrue(seeded.loot().isEmpty());
   assertEquals("Esqueleto del Viajero Muerto",seeded.mobs().get("dead_traveler_skeleton").name());
  }
  @Test void doesNotSeedAgainWhenMarkerExistsEvenIfAdminDeletedEntries(){

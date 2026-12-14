@@ -964,5 +964,5 @@
   "item.zianmobs.dead_traveler_skeleton_spawn_egg": "Invocar Esqueleto del Viajero Muerto",
   "lore.zianmobs.collection.nightfall": "✧ Reliquias del Crepúsculo",
   "lore.zianmobs.first.nightfall": "Forjado donde la noche nunca termina.",
-  "message.zianmobs.alert.models_not_seeded": "Zian Mobs: no se añadieron el Súcubo ni el Esqueleto del Viajero Muerto porque se alcanzó el límite de %s mobs o tablas de loot."
+  "message.zianmobs.alert.models_not_seeded": "Zian Mobs: no se añadieron el Súcubo ni el Esqueleto del Viajero Muerto porque se alcanzó el límite de %s mobs."
 }

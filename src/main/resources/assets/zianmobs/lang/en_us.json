@@ -964,5 +964,5 @@
   "item.zianmobs.dead_traveler_skeleton_spawn_egg": "Dead Traveler Skeleton Spawn Egg",
   "lore.zianmobs.collection.nightfall": "✧ Relics of the Dusk",
   "lore.zianmobs.first.nightfall": "Forged where the night never ends.",
-  "message.zianmobs.alert.models_not_seeded": "Zian Mobs: the Succubus and Dead Traveler Skeleton were not added because the limit of %s mobs or loot tables was reached."
+  "message.zianmobs.alert.models_not_seeded": "Zian Mobs: the Succubus and Dead Traveler Skeleton were not added because the limit of %s mobs was reached."
 }
