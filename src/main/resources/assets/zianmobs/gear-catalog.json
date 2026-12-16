@@ -366,5 +366,53 @@
     "model": "zianmobs:toffy/toffy_rupee",
     "pack": "Toffy Zelda",
     "material": "DIAMOND"
+  },
+  {
+    "id": "duskfang_sword",
+    "name": "✦ Colmillo del Ocaso",
+    "kind": "SWORD",
+    "model": "zianmobs:item/duskfang_sword",
+    "pack": "Nightfall",
+    "material": "NETHERITE"
+  },
+  {
+    "id": "grimhew_axe",
+    "name": "✦ Hacha Tajasombra",
+    "kind": "AXE",
+    "model": "zianmobs:item/grimhew_axe",
+    "pack": "Nightfall",
+    "material": "NETHERITE"
+  },
+  {
+    "id": "gravedigger_pickaxe",
+    "name": "✦ Pico del Sepulturero",
+    "kind": "PICKAXE",
+    "model": "zianmobs:item/gravedigger_pickaxe",
+    "pack": "Nightfall",
+    "material": "NETHERITE"
+  },
+  {
+    "id": "voidpiercer_spear",
+    "name": "✦ Lanza Perforavacío",
+    "kind": "SPEAR",
+    "model": "zianmobs:item/voidpiercer_spear",
+    "pack": "Nightfall",
+    "material": "NETHERITE"
+  },
+  {
+    "id": "nightfall_bow",
+    "name": "✦ Arco del Anochecer",
+    "kind": "BOW",
+    "model": "zianmobs:item/nightfall_bow",
+    "pack": "Nightfall",
+    "material": "NETHERITE"
+  },
+  {
+    "id": "dreadbolt_crossbow",
+    "name": "✦ Ballesta Pernoespanto",
+    "kind": "CROSSBOW",
+    "model": "zianmobs:item/dreadbolt_crossbow",
+    "pack": "Nightfall",
+    "material": "NETHERITE"
   }
 ]

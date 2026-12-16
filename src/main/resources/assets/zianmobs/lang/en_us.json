@@ -951,5 +951,18 @@
   "message.zianmobs.stats.holo.list.line": "%s · %s · %s · %s · %s",
   "error.zianmobs.stats.holo.name": "Invalid name: use only a-z, 0-9, _ and - (24 characters max)",
   "error.zianmobs.stats.holo.name_taken": "A hologram named %s already exists",
-  "error.zianmobs.stats.holo.unknown_name": "There is no hologram %s: see the names with /zianmobs stats holograma lista"
+  "error.zianmobs.stats.holo.unknown_name": "There is no hologram %s: see the names with /zianmobs stats holograma lista",
+  "item.zianmobs.duskfang_sword": "✦ Duskfang Sword",
+  "item.zianmobs.grimhew_axe": "✦ Grimhew Axe",
+  "item.zianmobs.gravedigger_pickaxe": "✦ Gravedigger's Pickaxe",
+  "item.zianmobs.voidpiercer_spear": "✦ Voidpiercer Spear",
+  "item.zianmobs.nightfall_bow": "✦ Nightfall Bow",
+  "item.zianmobs.dreadbolt_crossbow": "✦ Dreadbolt Crossbow",
+  "entity.zianmobs.succubus": "Succubus",
+  "item.zianmobs.succubus_spawn_egg": "Succubus Spawn Egg",
+  "entity.zianmobs.dead_traveler_skeleton": "Dead Traveler Skeleton",
+  "item.zianmobs.dead_traveler_skeleton_spawn_egg": "Dead Traveler Skeleton Spawn Egg",
+  "lore.zianmobs.collection.nightfall": "✧ Relics of the Dusk",
+  "lore.zianmobs.first.nightfall": "Forged where the night never ends.",
+  "message.zianmobs.alert.models_not_seeded": "Zian Mobs: the Succubus and Dead Traveler Skeleton were not added because the limit of %s mobs was reached."
 }

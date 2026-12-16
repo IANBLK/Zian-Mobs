@@ -951,5 +951,18 @@
   "message.zianmobs.stats.holo.list.line": "%s · %s · %s · %s · %s",
   "error.zianmobs.stats.holo.name": "Nombre no válido: usa solo a-z, 0-9, _ y - (máximo 24 caracteres)",
   "error.zianmobs.stats.holo.name_taken": "Ya existe un holograma llamado %s",
-  "error.zianmobs.stats.holo.unknown_name": "No existe el holograma %s: mira los nombres con /zianmobs stats holograma lista"
+  "error.zianmobs.stats.holo.unknown_name": "No existe el holograma %s: mira los nombres con /zianmobs stats holograma lista",
+  "item.zianmobs.duskfang_sword": "✦ Colmillo del Ocaso",
+  "item.zianmobs.grimhew_axe": "✦ Hacha Tajasombra",
+  "item.zianmobs.gravedigger_pickaxe": "✦ Pico del Sepulturero",
+  "item.zianmobs.voidpiercer_spear": "✦ Lanza Perforavacío",
+  "item.zianmobs.nightfall_bow": "✦ Arco del Anochecer",
+  "item.zianmobs.dreadbolt_crossbow": "✦ Ballesta Pernoespanto",
+  "entity.zianmobs.succubus": "Súcubo",
+  "item.zianmobs.succubus_spawn_egg": "Invocar Súcubo",
+  "entity.zianmobs.dead_traveler_skeleton": "Esqueleto del Viajero Muerto",
+  "item.zianmobs.dead_traveler_skeleton_spawn_egg": "Invocar Esqueleto del Viajero Muerto",
+  "lore.zianmobs.collection.nightfall": "✧ Reliquias del Crepúsculo",
+  "lore.zianmobs.first.nightfall": "Forjado donde la noche nunca termina.",
+  "message.zianmobs.alert.models_not_seeded": "Zian Mobs: no se añadieron el Súcubo ni el Esqueleto del Viajero Muerto porque se alcanzó el límite de %s mobs."
 }

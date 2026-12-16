@@ -14,6 +14,7 @@ public final class OpAlerts {
  static void register(){NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e)->{if(e.getEntity() instanceof ServerPlayer p&&isOp(p))for(var message:List.copyOf(active.values()))p.sendSystemMessage(message);});}
  static boolean isOp(ServerPlayer p){return com.ianblk.zianmobs.permission.MobsPermissions.allows(p,"admin");}
  private static final Map<String,String> FALLBACK=Map.of(
+  "message.zianmobs.alert.models_not_seeded","Zian Mobs: no se añadieron el Súcubo ni el Esqueleto del Viajero Muerto porque se alcanzó el límite de %s mobs.",
   "message.zianmobs.alert.zones_unavailable","Zian Mobs: las zonas están desactivadas (%s). Revisa el registro del servidor; los archivos se conservaron.",
   "message.zianmobs.alert.journal_full","Zian Mobs: el diario de premios no admite más reclamaciones (%s). Los objetos de los mobs no se borran hasta que se resuelva.",
   "message.zianmobs.alert.zone_no_room","Zian Mobs: una criatura no cabe en su zona con su tamaño (%s; alto×ancho de la criatura / de la zona). Sube la altura de la zona o baja el tamaño en Criaturas → Combate.",

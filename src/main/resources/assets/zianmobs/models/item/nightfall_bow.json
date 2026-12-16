@@ -1,0 +1,26 @@
+{
+  "_comment": "shortcut: el mismo modelo en todos los estados; dibujar cuadros de tensado o carga propios si se quiere animar",
+  "parent": "zianmobs:item/nightfall_bow_model",
+  "overrides": [
+    {
+      "predicate": {
+        "pulling": 1
+      },
+      "model": "zianmobs:item/nightfall_bow_model"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.65
+      },
+      "model": "zianmobs:item/nightfall_bow_model"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.9
+      },
+      "model": "zianmobs:item/nightfall_bow_model"
+    }
+  ]
+}
