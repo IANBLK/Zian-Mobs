@@ -146,8 +146,10 @@ public final class Zelvadia extends BossMob {
   var origin=getEyePosition();
   var aim=victim!=null&&victim.isAlive()?victim.getBoundingBox().getCenter().subtract(origin).normalize():Vec3.directionFromRotation(30,getYRot());
   playSound(SoundEvents.ENDER_DRAGON_SHOOT,2,.8f);
-  for(double d=1;d<=BREATH_RANGE;d+=1.2){var p=origin.add(aim.scale(d));burst(ParticleTypes.END_ROD,p.x,p.y,p.z,4,.1+d*.05,.03);burst(ParticleTypes.DRAGON_BREATH,p.x,p.y,p.z,2,.2+d*.04,.02);}
-  for(var player:players(BREATH_RANGE+2)){var v=player.getBoundingBox().getCenter().subtract(origin);if(v.length()<=BREATH_RANGE&&v.normalize().dot(aim)>=.85)hit(player,.6,0);}
+  var end=level().clip(new net.minecraft.world.level.ClipContext(origin,origin.add(aim.scale(BREATH_RANGE)),net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,this)).getLocation();
+  double reach=end.subtract(origin).length();
+  for(double d=1;d<=reach;d+=1.2){var p=origin.add(aim.scale(d));burst(ParticleTypes.END_ROD,p.x,p.y,p.z,4,.1+d*.05,.03);burst(ParticleTypes.DRAGON_BREATH,p.x,p.y,p.z,2,.2+d*.04,.02);}
+  for(var player:players(BREATH_RANGE+2)){var v=player.getBoundingBox().getCenter().subtract(origin);if(v.length()<=BREATH_RANGE&&v.normalize().dot(aim)>=.85&&level().clip(new net.minecraft.world.level.ClipContext(origin,player.getBoundingBox().getCenter(),net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,this)).getType()==net.minecraft.world.phys.HitResult.Type.MISS)hit(player,.6,0);}
  }
  private void crash(){
   playSound(SoundEvents.RAVAGER_STUNNED,2,.5f);
