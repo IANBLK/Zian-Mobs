@@ -43,7 +43,7 @@ public final class Zelvadia extends BossMob {
  @Override protected void defineSynchedData(SynchedEntityData.Builder builder){super.defineSynchedData(builder);builder.define(STATE,GROUND);}
  private int state(){return entityData.get(STATE);}
  /** Any state change drops the current attack: transitions never leave a swing half done. */
- private void setState(int next){entityData.set(STATE,next);stateTicks=0;attack=null;victim=null;}
+ private void setState(int next){entityData.set(STATE,next);stateTicks=0;attack=null;victim=null;getNavigation().stop();}
  @Override public String asset(){return "zelvadia";}
  @Override protected int deathTicks(){return 102;}
  @Override protected String[] triggers(){return new String[]{"bite","tail_swipe","roar","ether_breath","dodge_air","hurt","hurt_air","alert_scan","tail_flick"};}
@@ -94,7 +94,7 @@ public final class Zelvadia extends BossMob {
     if(target==null||!target.isAlive()){if(++noTarget>600&&attack==null){setState(SLEEP);}else if(attack==null&&random.nextInt(500)==0)triggerAnim("main",random.nextBoolean()?"alert_scan":"tail_flick");}
     else noTarget=0;
    }
-   case SLEEP->{setTarget(null);if(level().getNearestPlayer(this,16)!=null)setState(WAKE);}
+   case SLEEP->{setTarget(null);if(level().getNearestPlayer(getX(),getY(),getZ(),16,true)!=null)setState(WAKE);}
    case WAKE->{if(stateTicks>=54){setState(GROUND);noTarget=0;}}
    case TAKEOFF->{setDeltaMovement(0,stateTicks>10?.14:0,0);if(stateTicks>=40){setState(AIR);airLimit=300+random.nextInt(120);stuck=0;lastPos=position();}}
    case AIR->air(target);
