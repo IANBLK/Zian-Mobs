@@ -970,5 +970,6 @@
   "item.zianmobs.morghul_spawn_egg": "Morghul, Beast of the Abyss Spawn Egg",
   "lore.zianmobs.collection.nightfall": "✧ Relics of the Dusk",
   "lore.zianmobs.first.nightfall": "Forged where the night never ends.",
-  "message.zianmobs.alert.models_not_seeded": "Zian Mobs: the Succubus and Dead Traveler Skeleton were not added because the limit of %s mobs was reached."
+  "message.zianmobs.alert.models_not_seeded": "Zian Mobs: the Succubus and Dead Traveler Skeleton were not added because the limit of %s mobs was reached.",
+  "message.zianmobs.alert.bosses_not_seeded": "Zian Mobs: Morghul, Frostmaw and Zelvadia were not added because the limit of %s mobs was reached."
 }
