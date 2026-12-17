@@ -69,6 +69,8 @@ public abstract class BossMob extends Monster implements GeoEntity {
  }
  protected void face(LivingEntity target){if(target==null)return;float yaw=(float)(Mth.atan2(target.getZ()-getZ(),target.getX()-getX())*57.29578)-90;setYRot(yaw);setYBodyRot(yaw);setYHeadRot(yaw);}
  protected List<Player> players(double radius){return level().getEntitiesOfClass(Player.class,getBoundingBox().inflate(radius),p->p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&p.distanceToSqr(this)<=radius*radius);}
+ /** Ground attacks: same floor (|dy| <= 2) and clear line of sight; roars skip this on purpose. */
+ protected List<Player> grounded(double radius){return players(radius).stream().filter(p->Math.abs(p.getY()-getY())<=2&&hasLineOfSight(p)).toList();}
  protected boolean hit(LivingEntity target,double multiplier,double knock){boolean hurt=target.hurt(damageSources().mobAttack(this),(float)(getAttributeValue(Attributes.ATTACK_DAMAGE)*multiplier));if(hurt&&knock>0)target.knockback(knock,getX()-target.getX(),getZ()-target.getZ());return hurt;}
  protected void burst(ParticleOptions particle,double x,double y,double z,int count,double spread,double speed){if(level() instanceof ServerLevel server)server.sendParticles(particle,x,y,z,count,spread,spread/2,spread,speed);}
  protected void ring(ParticleOptions particle,double radius,int count){for(int i=0;i<count;i++){double a=Math.PI*2*i/count;burst(particle,getX()+Math.cos(a)*radius,getY()+.2,getZ()+Math.sin(a)*radius,1,.1,.02);}}

@@ -69,7 +69,7 @@ public final class Morghul extends BossMob {
  }
  private void slam(){
   playSound(SoundEvents.RAVAGER_STUNNED,2,.5f);
-  for(var player:players(SLAM_RADIUS))hit(player,.9,1.4);
+  for(var player:grounded(SLAM_RADIUS))hit(player,.9,1.4);
   ring(ParticleTypes.EXPLOSION,SLAM_RADIUS*.5,6);ring(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.DEEPSLATE.defaultBlockState()),SLAM_RADIUS,36);ring(ParticleTypes.POOF,SLAM_RADIUS*.8,24);
  }
  private void volley(){

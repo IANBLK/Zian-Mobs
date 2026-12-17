@@ -136,7 +136,7 @@ public final class Zelvadia extends BossMob {
   var config=Tuning.attack(asset());
   switch(name){
    case "bite"->{if(tick==config.windup()&&victim!=null&&victim.isAlive()&&distanceToSqr(victim)<=config.radius()*config.radius()*1.3&&hasLineOfSight(victim)){hit(victim,config.multiplier(),.6);playSound(SoundEvents.RAVAGER_ATTACK,1.5f,.8f);}}
-   case "tail_swipe"->{if(tick==SWIPE_IMPACT){for(var player:players(SWIPE_RADIUS))hit(player,.8,1);ring(ParticleTypes.SWEEP_ATTACK,SWIPE_RADIUS*.7,8);ring(ParticleTypes.POOF,SWIPE_RADIUS,24);playSound(SoundEvents.PLAYER_ATTACK_SWEEP,2,.6f);}}
+   case "tail_swipe"->{if(tick==SWIPE_IMPACT){for(var player:grounded(SWIPE_RADIUS))hit(player,.8,1);ring(ParticleTypes.SWEEP_ATTACK,SWIPE_RADIUS*.7,8);ring(ParticleTypes.POOF,SWIPE_RADIUS,24);playSound(SoundEvents.PLAYER_ATTACK_SWEEP,2,.6f);}}
    case "roar"->{if(tick==ROAR_IMPACT){playSound(SoundEvents.ENDER_DRAGON_GROWL,2.5f,.9f);for(var player:players(config.roarRadius())){player.knockback(.7,getX()-player.getX(),getZ()-player.getZ());player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,config.roarSeconds()*20,0));}ring(ParticleTypes.CLOUD,config.roarRadius(),48);}}
    case "ether_breath"->{if(tick>=26&&tick<=38&&tick%4==2)breath();}
    default->{}
@@ -151,7 +151,7 @@ public final class Zelvadia extends BossMob {
  }
  private void crash(){
   playSound(SoundEvents.RAVAGER_STUNNED,2,.5f);
-  for(var player:players(SWIPE_RADIUS))hit(player,.5,1);
+  for(var player:grounded(SWIPE_RADIUS))hit(player,.5,1);
   ring(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.DIRT.defaultBlockState()),SWIPE_RADIUS,32);ring(ParticleTypes.POOF,SWIPE_RADIUS*.6,16);
  }
 }

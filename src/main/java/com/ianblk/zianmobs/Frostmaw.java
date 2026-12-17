@@ -41,7 +41,7 @@ public final class Frostmaw extends BossMob {
  }
  private void pound(Tuning.Attack config){
   playSound(SoundEvents.RAVAGER_STUNNED,2,.6f);
-  for(var player:players(config.roarRadius())){hit(player,.8,1);player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,config.roarSeconds()*20,1));}
+  for(var player:grounded(config.roarRadius())){hit(player,.8,1);player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,config.roarSeconds()*20,1));}
   ring(ParticleTypes.SNOWFLAKE,config.roarRadius(),48);ring(ParticleTypes.SNOWFLAKE,config.roarRadius()*.5,24);ring(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.ICE.defaultBlockState()),config.roarRadius(),36);ring(ParticleTypes.POOF,config.roarRadius()*.7,18);
  }
 }
