@@ -25,7 +25,7 @@ public final class ContentRetirement {
   "toffy_link_tunic",
   "toffy_link_pants",
   "toffy_link_boots");
- public static final Set<String> ENTITIES=Set.of("zianmobs:goofy_goblin","zianmobs:armored_grub");
+ public static final Set<String> ENTITIES=Set.of("zianmobs:goofy_goblin","zianmobs:armored_grub","zianmobs:morghul");
  public static boolean itemId(String id){return id.startsWith("zianmobs:")&&ITEMS.contains(id.substring(9));}
  public static String serializedItemId(String snbt){try{return net.minecraft.nbt.TagParser.parseTag(snbt).getString("id");}catch(Exception e){return "";}}
  public static boolean itemTag(String snbt){return itemId(serializedItemId(snbt));}

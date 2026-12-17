@@ -17,9 +17,9 @@ public final class Tuning {
  public record Settings(boolean zones,boolean bossbars,boolean leash){}
  public record Data(int schema,Map<String,Attack> attacks,Map<String,Stats> gear,Settings settings,Map<String,NpcProfiles.Spec> npcs){public Data(int schema,Map<String,Attack> attacks,Map<String,Stats> gear,Settings settings){this(schema,attacks,gear,settings,current==null?Map.of():current.npcs());}public Data{npcs=npcs==null?Map.of():Map.copyOf(npcs);if(npcs.size()>256)throw new IllegalArgumentException("Demasiados NPC");for(String id:npcs.keySet())com.ianblk.zianmobs.core.Definitions.id(id);if(schema!=1||attacks.size()>256||gear.size()>128||settings==null)throw new IllegalArgumentException("Configuración inválida");attacks=Map.copyOf(attacks);gear=Map.copyOf(gear);for(String id:attacks.keySet())com.ianblk.zianmobs.core.Definitions.id(id);for(String id:gear.keySet())if(!id.matches("[a-z0-9_]{1,128}"))throw new IllegalArgumentException("Equipo inválido");}}
  /* boss defaults (cooldown ticks, windup tick of the main melee, reach, damage x, poison, leap, roar/special cooldown, effect seconds, area radius) */
- static final Map<String,Attack> BOSS=Map.of("morghul",new Attack(true,40,26,4.5,1,0,0,500,6,8),"frostmaw",new Attack(true,30,21,3.5,1,0,0,400,4,5),"zelvadia",new Attack(true,30,11,4.5,1,0,0,600,3,8));
- /** Highest windup the admin may set per boss: below the length in ticks of the main melee animation (claw_grab 60, attack_1 44, bite 19), so the hit always lands before the animation ends. */
- static final Map<String,Integer> BOSS_WINDUP_MAX=Map.of("morghul",59,"frostmaw",43,"zelvadia",18);
+ static final Map<String,Attack> BOSS=Map.of("frostmaw",new Attack(true,30,21,3.5,1,0,0,400,4,5),"zelvadia",new Attack(true,30,11,4.5,1,0,0,600,3,8));
+ /** Highest windup the admin may set per boss: below the length in ticks of the main melee animation (attack_1 44, bite 19), so the hit always lands before the animation ends. */
+ static final Map<String,Integer> BOSS_WINDUP_MAX=Map.of("frostmaw",43,"zelvadia",18);
  static void requireWindup(String id,int windup){var max=BOSS_WINDUP_MAX.get(id);if(max!=null&&windup>max)throw new IllegalArgumentException("Preparación demasiado larga para "+id+": debe ser "+max+" ticks o menos (la animación del golpe dura "+(max+1)+" ticks).");}
  static Data current=defaults();private static Path file;
  static Data defaults(){return new Data(1,Map.of(),Map.of(),new Settings(true,true,true),Map.of());}

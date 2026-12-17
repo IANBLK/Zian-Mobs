@@ -33,15 +33,15 @@ class ModelMobDefaultsTest{
  }
 
  private static com.ianblk.zianmobs.core.Definitions.MobSpec plain(String id){return new com.ianblk.zianmobs.core.Definitions.MobSpec(id,id,"minecraft:zombie",20,1,0,0,0,List.of(),Map.of(),"",false);}
- @Test void bossSeedingOnAWorldSeededWithV1AddsOnlyTheThreeBossesWithoutOverwriting(){
-  var admin=new com.ianblk.zianmobs.core.Definitions.MobSpec("morghul","Mío","zianmobs:morghul",99,1,0,0,0,List.of(),Map.of(),"",false);
-  var mobs=new HashMap<>(ModelMobDefaults.mobs());mobs.put("morghul",admin);mobs.put("other",plain("other"));
+ @Test void bossSeedingOnAWorldSeededWithV1AddsOnlyTheTwoBossesWithoutOverwriting(){
+  var admin=new com.ianblk.zianmobs.core.Definitions.MobSpec("frostmaw","Mío","zianmobs:frostmaw",99,1,0,0,0,List.of(),Map.of(),"",false);
+  var mobs=new HashMap<>(ModelMobDefaults.mobs());mobs.put("frostmaw",admin);mobs.put("other",plain("other"));
   var config=new Zones.Config(7,mobs,Map.of(),Map.of());
   var seeded=ModelMobDefaults.seedBossesIfNeeded(config,false);
   assertNotSame(config,seeded);
-  assertEquals(Set.of("succubus","dead_traveler_skeleton","other","morghul","frostmaw","zelvadia"),seeded.mobs().keySet());
-  assertSame(admin,seeded.mobs().get("morghul"));assertSame(mobs.get("other"),seeded.mobs().get("other"));
-  assertTrue(seeded.mobs().get("frostmaw").boss()&&seeded.mobs().get("zelvadia").boss());
+  assertEquals(Set.of("succubus","dead_traveler_skeleton","other","frostmaw","zelvadia"),seeded.mobs().keySet());
+  assertSame(admin,seeded.mobs().get("frostmaw"));assertSame(mobs.get("other"),seeded.mobs().get("other"));
+  assertTrue(seeded.mobs().get("zelvadia").boss());
   seeded.mobs().values().stream().filter(m->!m.id().equals("other")).forEach(m->assertEquals("",m.loot()));
  }
  @Test void bossSeedingDoesNotRepeatOnceTheMarkerHasV2(){
@@ -51,21 +51,21 @@ class ModelMobDefaultsTest{
  }
  @Test void bossSeedingRespectsTheLimitCountingOnlyIdsReallyAdded(){
   var mobs=new HashMap<String,com.ianblk.zianmobs.core.Definitions.MobSpec>();
-  for(int i=0;i<254;i++)mobs.put("m"+i,plain("m"+i));
+  for(int i=0;i<255;i++)mobs.put("m"+i,plain("m"+i));
   var full=new Zones.Config(7,mobs,Map.of(),Map.of());
   assertSame(full,ModelMobDefaults.seedBossesIfNeeded(full,false));
   mobs.remove("m0");
   var room=new Zones.Config(7,mobs,Map.of(),Map.of());
   assertEquals(256,ModelMobDefaults.seedBossesIfNeeded(room,false).mobs().size());
-  mobs.put("m0",plain("m0"));mobs.put("morghul",plain("morghul"));mobs.remove("m1");
+  mobs.put("m0",plain("m0"));mobs.put("frostmaw",plain("frostmaw"));mobs.remove("m1");
   assertEquals(256,ModelMobDefaults.seedBossesIfNeeded(new Zones.Config(7,mobs,Map.of(),Map.of()),false).mobs().size());
  }
  @Test void bossesAreValidMobsWithTheRegisteredEntities(){
-  assertEquals(Set.of("morghul","frostmaw","zelvadia"),ModelMobDefaults.bosses().keySet());
+  assertEquals(Set.of("frostmaw","zelvadia"),ModelMobDefaults.bosses().keySet());
   ModelMobDefaults.bosses().forEach((id,m)->{assertEquals("zianmobs:"+id,m.entity());assertTrue(m.boss());});
  }
  @Test void bossAttackDefaultsMatchTheirImpactTicksAndLeaveOtherIdsAlone(){
-  assertEquals(26,Tuning.attack("morghul").windup());assertEquals(21,Tuning.attack("frostmaw").windup());assertEquals(11,Tuning.attack("zelvadia").windup());
+  assertEquals(21,Tuning.attack("frostmaw").windup());assertEquals(11,Tuning.attack("zelvadia").windup());
   assertEquals(5,Tuning.attack("dead_traveler_skeleton").windup());assertEquals(50,Tuning.attack("oni_brute").cooldown());
  }
  @Test void damagedSeedMarkersAreRejectedAndNullsFiltered(){
@@ -74,8 +74,8 @@ class ModelMobDefaultsTest{
   for(var bad:List.of("","   ","null","{\"a\":1}","[\"v1\"","[1]","[[\"v1\"]]","nope"))assertThrows(IllegalArgumentException.class,()->ModelMobDefaults.parseMarks(bad),bad);
  }
  @Test void bossWindupMustStayBelowTheAnimationLength(){
-  Tuning.requireWindup("morghul",59);Tuning.requireWindup("zelvadia",18);Tuning.requireWindup("oni_brute",100);
-  assertThrows(IllegalArgumentException.class,()->Tuning.requireWindup("morghul",60));
+  Tuning.requireWindup("frostmaw",43);Tuning.requireWindup("zelvadia",18);Tuning.requireWindup("oni_brute",100);
+  assertThrows(IllegalArgumentException.class,()->Tuning.requireWindup("frostmaw",44));
   assertThrows(IllegalArgumentException.class,()->Tuning.requireWindup("zelvadia",19));
   Tuning.BOSS.forEach((id,a)->assertTrue(a.windup()<=Tuning.BOSS_WINDUP_MAX.get(id)));
  }

@@ -966,8 +966,6 @@
   "item.zianmobs.zelvadia_spawn_egg": "Zelvadia Spawn Egg",
   "entity.zianmobs.frostmaw": "Frostmaw, Alpha Yeti",
   "item.zianmobs.frostmaw_spawn_egg": "Frostmaw, Alpha Yeti Spawn Egg",
-  "entity.zianmobs.morghul": "Morghul, Beast of the Abyss",
-  "item.zianmobs.morghul_spawn_egg": "Morghul, Beast of the Abyss Spawn Egg",
   "lore.zianmobs.collection.nightfall": "✧ Relics of the Dusk",
   "lore.zianmobs.first.nightfall": "Forged where the night never ends.",
   "ui.zianmobs.90b6347bad15": "Special attack cooldown (ticks)",
@@ -976,5 +974,5 @@
   "ui.zianmobs.c6c590399334": "Ticks until the hit lands; maximum %s for this boss",
   "message.zianmobs.alert.models_not_seeded": "Zian Mobs: the Succubus and Dead Traveler Skeleton were not added because the limit of %s mobs was reached.",
   "message.zianmobs.alert.seed_marks_corrupt": "Zian Mobs: model-mobs-seeded.json is damaged (%s). No mob templates were added this start and the file was left untouched; fix or delete it.",
-  "message.zianmobs.alert.bosses_not_seeded": "Zian Mobs: Morghul, Frostmaw and Zelvadia were not added because the limit of %s mobs was reached."
+  "message.zianmobs.alert.bosses_not_seeded": "Zian Mobs: Frostmaw and Zelvadia were not added because the limit of %s mobs was reached."
 }

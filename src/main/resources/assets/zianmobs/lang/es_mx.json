@@ -966,8 +966,6 @@
   "item.zianmobs.zelvadia_spawn_egg": "Invocar Zelvadia",
   "entity.zianmobs.frostmaw": "Frostmaw, Yeti Alfa",
   "item.zianmobs.frostmaw_spawn_egg": "Invocar Frostmaw, Yeti Alfa",
-  "entity.zianmobs.morghul": "Morghul, Bestia del Abismo",
-  "item.zianmobs.morghul_spawn_egg": "Invocar Morghul, Bestia del Abismo",
   "lore.zianmobs.collection.nightfall": "✧ Reliquias del Crepúsculo",
   "lore.zianmobs.first.nightfall": "Forjado donde la noche nunca termina.",
   "ui.zianmobs.90b6347bad15": "Espera del ataque especial (ticks)",
@@ -976,5 +974,5 @@
   "ui.zianmobs.c6c590399334": "Ticks hasta el golpe; máximo %s para este jefe",
   "message.zianmobs.alert.models_not_seeded": "Zian Mobs: no se añadieron el Súcubo ni el Esqueleto del Viajero Muerto porque se alcanzó el límite de %s mobs.",
   "message.zianmobs.alert.seed_marks_corrupt": "Zian Mobs: model-mobs-seeded.json está dañado (%s). No se añadieron plantillas de mobs en este arranque y el archivo no se tocó; corrígelo o bórralo.",
-  "message.zianmobs.alert.bosses_not_seeded": "Zian Mobs: no se añadieron Morghul, Frostmaw ni Zelvadia porque se alcanzó el límite de %s mobs."
+  "message.zianmobs.alert.bosses_not_seeded": "Zian Mobs: no se añadieron Frostmaw ni Zelvadia porque se alcanzó el límite de %s mobs."
 }

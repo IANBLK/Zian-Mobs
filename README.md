@@ -35,7 +35,7 @@ Models from Blockbench Workshop (blockbenchworkshop.com), Workshop Standard Lice
 - Duskfang Sword, Grimhew Axe, Gravedigger Pickaxe, Voidpiercer Spear, Nightfall Bow, Dreadbolt Crossbow: original models of the same names (items `duskfang_sword`, `grimhew_axe`, `gravedigger_pickaxe`, `voidpiercer_spear`, `nightfall_bow`, `dreadbolt_crossbow`).
 - Succubus: original model "Succubus" (entity `succubus`, with its glowmask).
 - Dead Traveler Skeleton: original model of the same name (entity `dead_traveler_skeleton`; sword and buckler textures merged into one atlas).
-- Morghul, Beast of the Abyss (`morghul`), Frostmaw, Alpha Yeti (`frostmaw`) and Zelvadia (`zelvadia`): dungeon bosses from the original models "Morghul, Bestia del Abismo", "Frostmaw Yeti Alpha" and "Zelvadia" (Morghul with its textures merged into one atlas and adapted to cubes).
+- Frostmaw, Alpha Yeti (`frostmaw`) and Zelvadia (`zelvadia`): dungeon bosses from the original models "Frostmaw Yeti Alpha" and "Zelvadia".
 
 These items are not craftable and have no default source: assign them from the dungeon and loot editors.
 

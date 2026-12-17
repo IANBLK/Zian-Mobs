@@ -16,7 +16,7 @@ final class ModelMobDefaults {
   mobs().forEach(seededMobs::putIfAbsent);
   return new Zones.Config(config.schema(),seededMobs,config.loot(),config.zones());
  }
- /** Second seeding (marker "v2" in model-mobs-seeded.json): adds only the three Blockbench bosses to worlds that already got v1. Same rules as v1. */
+ /** Second seeding (marker "v2" in model-mobs-seeded.json): adds only the two Blockbench bosses to worlds that already got v1. Same rules as v1. */
  static Zones.Config seedBossesIfNeeded(Zones.Config config,boolean alreadySeeded){
   if(alreadySeeded||!fits(config,bosses()))return config;
   var seededMobs=new LinkedHashMap<>(config.mobs());
@@ -34,7 +34,6 @@ final class ModelMobDefaults {
  }
  static Map<String,MobSpec> bosses(){
   var mobs=new LinkedHashMap<String,MobSpec>();
-  mobs.put("morghul",new MobSpec("morghul","Morghul, Bestia del Abismo","zianmobs:morghul",600,14,10,0,.9,List.of(),Map.of(),"",true));
   mobs.put("frostmaw",new MobSpec("frostmaw","Frostmaw, Yeti Alfa","zianmobs:frostmaw",400,12,8,0,.8,List.of(),Map.of(),"",true));
   mobs.put("zelvadia",new MobSpec("zelvadia","Zelvadia","zianmobs:zelvadia",450,11,6,0,.8,List.of(),Map.of(),"",true));
   return mobs;
