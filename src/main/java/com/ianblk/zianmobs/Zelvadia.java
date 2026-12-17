@@ -9,6 +9,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animation.Animation;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.RawAnimation;
 
 /**
@@ -39,6 +41,8 @@ public final class Zelvadia extends BossMob {
  private final List<float[]> recent=new ArrayList<>();
  private int stateTicks,noTarget,airCd=200,swipeCd=60,roarCd=400,breathCd=200,dodgeCd,hurtAnimCd,airLimit,stuck;
  private double angle;private Vec3 lastPos=Vec3.ZERO;
+ /* descent before landing; client-side memory of the flight animation so it only changes after 15 ticks (with the fly/glide transitions) */
+ private int descendTicks,flightMode=-1,flightSince;private boolean descending;private RawAnimation flightRaw;
  public Zelvadia(EntityType<? extends Monster> type,Level level){super(type,level,400);}
  public static AttributeSupplier.Builder attributes(){return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,450).add(Attributes.ATTACK_DAMAGE,11).add(Attributes.ARMOR,6).add(Attributes.MOVEMENT_SPEED,.3).add(Attributes.FLYING_SPEED,.6).add(Attributes.FOLLOW_RANGE,40).add(Attributes.KNOCKBACK_RESISTANCE,.8);}
  @Override protected void defineSynchedData(SynchedEntityData.Builder builder){super.defineSynchedData(builder);builder.define(STATE,GROUND);}
@@ -59,15 +63,39 @@ public final class Zelvadia extends BossMob {
    case SLEEP->play.then("go_to_sleep",Animation.LoopType.PLAY_ONCE).thenLoop("sleep");
    case WAKE->play.thenPlay("wake_up");
    case TAKEOFF->play.thenPlay("takeoff");
-   case AIR->delta.horizontalDistanceSqr()>.04?play.thenLoop("fly"):delta.y<-.05?play.thenLoop("glide"):play.thenLoop("hover");
+   case AIR->flight();
    case LANDING->play.thenPlay("landing");
    case DOWN_AIR->play.thenPlayAndHold("knockdown_air");
    case CRASH->play.thenPlay("crash_land");
    case STRUGGLE->play.thenLoop("struggle_ground");
    case GET_UP->play.thenPlay("get_up");
-   default->play.thenLoop(moving?(isAggressive()?"run":"walk"):"idle");
+   default->play.thenLoop(moving?(horizontalSpeed()>.18?"run":"walk"):"idle");
   };
  }
+ /* speeds in blocks per tick from the positions, which the client always has */
+ private double horizontalSpeed(){return Math.sqrt(Mth.square(getX()-xo)+Mth.square(getZ()-zo));}
+ private RawAnimation flight(){
+  double vy=getY()-yo,hs=horizontalSpeed();int want=vy<-.05||hs>.28?1:vy>.03||hs>.1?0:2;
+  if(flightRaw==null||want!=flightMode&&tickCount-flightSince>=15){
+   var play=RawAnimation.begin();var names=new String[]{"fly","glide","hover"};
+   flightRaw=flightMode==0&&want==1?play.then("fly_to_glide",Animation.LoopType.PLAY_ONCE).thenLoop("glide"):flightMode==1&&want==0?play.then("glide_to_fly",Animation.LoopType.PLAY_ONCE).thenLoop("fly"):play.thenLoop(names[want]);
+   flightMode=want;flightSince=tickCount;
+  }
+  return flightRaw;
+ }
+ @Override protected int transition(){return 7;}
+ /* walk/run play faster or slower with the real speed so the feet do not slide */
+ @Override protected void tune(AnimationState<BossMob> state){
+  if(state()!=AIR)flightRaw=null;
+  double hs=horizontalSpeed();boolean walking=state()==GROUND&&hs>.01;
+  state.getController().setAnimationSpeed(walking?Mth.clamp(hs/(hs>.18?.25:.11),.6,2.2):1);
+ }
+ public boolean airborne(){int st=state();return st==TAKEOFF||st==AIR||st==LANDING;}
+ private float yawOf(double dx,double dz){return (float)(Mth.atan2(dz,dx)*57.29578)-90;}
+ /** Limited turn (degrees per tick) so the flying body never snaps. */
+ private void turnTo(float yaw,float step){float y=Mth.approachDegrees(getYRot(),yaw,step);setYRot(y);setYBodyRot(y);setYHeadRot(y);}
+ @Override protected void face(LivingEntity target){if(target==null)return;if(airborne())turnTo(yawOf(target.getX()-getX(),target.getZ()-getZ()),7);else super.face(target);}
+ private double groundHeight(){var from=position();return getY()-level().clip(new net.minecraft.world.level.ClipContext(from,from.add(0,-48,0),net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,this)).getLocation().y;}
  /* DOWN_AIR doubles as "died in the air": die() sets it so the client picks the air death animation */
  @Override protected RawAnimation death(){return state()==DOWN_AIR?RawAnimation.begin().thenPlay("death_air_fall_start").thenPlayAndHold("death_air"):RawAnimation.begin().thenPlayAndHold("death");}
  @Override public void die(DamageSource source){setState(onGround()?GROUND:DOWN_AIR);setNoGravity(false);super.die(source);}
@@ -92,6 +120,8 @@ public final class Zelvadia extends BossMob {
   if(airCd>0)airCd--;if(swipeCd>0)swipeCd--;if(roarCd>0)roarCd--;if(breathCd>0)breathCd--;if(dodgeCd>0)dodgeCd--;if(hurtAnimCd>0)hurtAnimCd--;
   int st=state();stateTicks++;var target=getTarget();
   int next=ZelvadiaFlow.next(st,stateTicks,onGround(),target!=null&&target.isAlive(),airLimit,stuck);
+  /* before the landing animation starts she glides down to ~4 blocks above the floor, so touchdown matches the animation; bounded to 160 ticks */
+  boolean wants=st==AIR&&next==LANDING;descending=wants&&descendTicks<160&&groundHeight()>4.5;if(wants)descendTicks++;else descendTicks=0;if(descending)next=st;
   if(next!=st){setState(next);st=next;switch(next){case AIR->{airLimit=300+random.nextInt(120);stuck=0;lastPos=position();}case CRASH->crash();case GROUND->{airCd=300+random.nextInt(200);noTarget=0;}default->{}}}
   boolean fly=st==TAKEOFF||st==AIR||st==LANDING;if(isNoGravity()!=fly)setNoGravity(fly);
   if(st==SLEEP||st==WAKE||st>=CRASH){getNavigation().stop();setDeltaMovement(0,getDeltaMovement().y,0);}
@@ -101,20 +131,23 @@ public final class Zelvadia extends BossMob {
     else noTarget=0;
    }
    case SLEEP->{setTarget(null);if(level().getNearestPlayer(getX(),getY(),getZ(),16,true)!=null)setState(WAKE);}
-   case TAKEOFF->setDeltaMovement(0,stateTicks>10?.14:0,0);
+   case TAKEOFF->{/* the wings come down around tick 11: thrust follows a bell curve from there, with a little forward drift */var forward=Vec3.directionFromRotation(0,getYRot()).scale(stateTicks>14?.06:0);setDeltaMovement(forward.x,.2*Math.sin(Math.PI*Mth.clamp((stateTicks-10)/30f,0,1)),forward.z);}
    case AIR->air(target);
-   case LANDING->setDeltaMovement(getDeltaMovement().x*.8,onGround()?0:-.22,getDeltaMovement().z*.8);
+   case LANDING->setDeltaMovement(getDeltaMovement().x*.85,onGround()?0:-Mth.clamp(groundHeight()*.1+.03,.03,.22),getDeltaMovement().z*.85);
    default->{}
   }
  }
  private void air(LivingEntity target){
   if(attack!=null)return;
-  angle+=.04;
-  var goal=new Vec3(target.getX()+Math.cos(angle)*4,target.getY()+7.5,target.getZ()+Math.sin(angle)*4);
-  var to=goal.subtract(position());double max=getAttributeValue(Attributes.FLYING_SPEED)*.6;
-  var desired=to.length()>max?to.normalize().scale(max):to.scale(.5);
-  setDeltaMovement(getDeltaMovement().scale(.7).add(desired.scale(.3)));
-  face(target);
+  var delta=getDeltaMovement();
+  if(descending||target==null){setDeltaMovement(delta.x*.92,Mth.lerp(.1,delta.y,-Mth.clamp(groundHeight()*.06+.04,.04,.2)),delta.z*.92);if(delta.horizontalDistanceSqr()>.0025)turnTo(yawOf(delta.x,delta.z),7);return;}
+  /* radius and height of the orbit drift slowly; velocity eases toward the goal (8% per tick) instead of jumping */
+  angle+=.035;double t=tickCount*.01,radius=4+2*Math.sin(t*1.3),height=7+1.5*Math.sin(t*2.1+1);
+  var goal=new Vec3(target.getX()+Math.cos(angle)*radius,target.getY()+height,target.getZ()+Math.sin(angle)*radius);
+  var to=goal.subtract(position());double max=getAttributeValue(Attributes.FLYING_SPEED)*.5;
+  var desired=to.scale(.1);if(desired.length()>max)desired=desired.normalize().scale(max);
+  setDeltaMovement(delta.add(desired.subtract(delta).scale(.08)));
+  if(delta.horizontalDistanceSqr()>.0025)turnTo(yawOf(delta.x,delta.z),7);else turnTo(yawOf(target.getX()-getX(),target.getZ()-getZ()),5);
   if(tickCount%20==0){stuck=to.length()>2&&position().distanceToSqr(lastPos)<.25?stuck+20:0;lastPos=position();}
  }
  @Override protected void think(){

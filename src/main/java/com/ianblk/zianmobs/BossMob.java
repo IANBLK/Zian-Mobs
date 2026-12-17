@@ -36,6 +36,9 @@ public abstract class BossMob extends Monster implements GeoEntity {
  protected abstract void onAttackTick(String name,int tick);
  protected abstract void think();
  protected void step(){}
+ /** Client side, every frame before the animation is chosen (animation speed, extra state). */
+ protected void tune(AnimationState<BossMob> state){}
+ protected int transition(){return 3;}
  protected String hitAnim(){return null;}
  protected boolean allowMove(){return true;}
  protected RawAnimation death(){return RawAnimation.begin().thenPlayAndHold("death");}
@@ -76,7 +79,7 @@ public abstract class BossMob extends Monster implements GeoEntity {
  /* one packet per effect: the particles are spread over the area instead of placed one by one */
  protected void ring(ParticleOptions particle,double radius,int count){if(level() instanceof ServerLevel server)server.sendParticles(particle,getX(),getY()+.2,getZ(),count,radius*.6,.15,radius*.6,.02);}
  @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers){
-  var controller=new AnimationController<BossMob>(this,"main",3,state->state.setAndContinue(isDeadOrDying()?death():base(state.isMoving())));
+  var controller=new AnimationController<BossMob>(this,"main",transition(),state->{tune(state);return state.setAndContinue(isDeadOrDying()?death():base(state.isMoving()));});
   for(var name:triggers())controller.triggerableAnim(name,RawAnimation.begin().thenPlay(name));
   controllers.add(controller);
  }
