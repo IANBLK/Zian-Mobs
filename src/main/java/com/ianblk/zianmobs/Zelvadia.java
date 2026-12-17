@@ -44,6 +44,9 @@ public final class Zelvadia extends BossMob {
  private int state(){return entityData.get(STATE);}
  /** Any state change drops the current attack: transitions never leave a swing half done. */
  private void setState(int next){entityData.set(STATE,next);stateTicks=0;attack=null;victim=null;getNavigation().stop();}
+ @Override public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag){super.addAdditionalSaveData(tag);tag.putInt("ZelvadiaState",state());}
+ /* sleeping stays asleep; any flight or transition state restarts on the ground (the fall is harmless: fall damage is off) */
+ @Override public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag){super.readAdditionalSaveData(tag);entityData.set(STATE,tag.getInt("ZelvadiaState")==SLEEP?SLEEP:GROUND);}
  @Override public String asset(){return "zelvadia";}
  @Override protected int deathTicks(){return 102;}
  @Override protected String[] triggers(){return new String[]{"bite","tail_swipe","roar","ether_breath","dodge_air","hurt","hurt_air","alert_scan","tail_flick"};}
