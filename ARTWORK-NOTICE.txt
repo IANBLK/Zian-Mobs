@@ -19,7 +19,7 @@ Artwork acknowledgements:
 - CUBEES RE Starter, Biomes 1 and Currets: original CUBEES pack creators; included in Zian Mobs 0.2.0.
 - Snowbone: PixelBarrel / Vanilla Story, original model, textures and animation clips; native behavior adaptation.
 - Combat NPC skins: supplied by the project maintainer; original creators retain their rights.
-- Blockbench Workshop models (blockbenchworkshop.com), Workshop Standard License v3: Duskfang Sword, Grimhew Axe, Gravedigger Pickaxe, Voidpiercer Spear, Nightfall Bow, Dreadbolt Crossbow, Succubus and Dead Traveler (Skeleton). Only exported game files are included, not the source .bbmodel files.
+- Blockbench Workshop models (blockbenchworkshop.com), Workshop Standard License v3: Duskfang Sword, Grimhew Axe, Gravedigger Pickaxe, Voidpiercer Spear, Nightfall Bow, Dreadbolt Crossbow, Succubus, Dead Traveler (Skeleton), Frostmaw and Zelvadia. Only exported game files are included, not the source .bbmodel files.
 
 GeckoLib is a separate required dependency and is not bundled. The bundled SQLite JDBC library retains its own license notices included inside its JAR.
 
