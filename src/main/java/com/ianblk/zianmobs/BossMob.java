@@ -73,7 +73,8 @@ public abstract class BossMob extends Monster implements GeoEntity {
  protected List<Player> grounded(double radius){return players(radius).stream().filter(p->Math.abs(p.getY()-getY())<=2&&hasLineOfSight(p)).toList();}
  protected boolean hit(LivingEntity target,double multiplier,double knock){boolean hurt=target.hurt(damageSources().mobAttack(this),(float)Math.min(getAttributeValue(Attributes.ATTACK_DAMAGE)*multiplier,target.getMaxHealth()*.8));/* no single hit kills a full-health player */if(hurt&&knock>0)target.knockback(knock,getX()-target.getX(),getZ()-target.getZ());return hurt;}
  protected void burst(ParticleOptions particle,double x,double y,double z,int count,double spread,double speed){if(level() instanceof ServerLevel server)server.sendParticles(particle,x,y,z,count,spread,spread/2,spread,speed);}
- protected void ring(ParticleOptions particle,double radius,int count){for(int i=0;i<count;i++){double a=Math.PI*2*i/count;burst(particle,getX()+Math.cos(a)*radius,getY()+.2,getZ()+Math.sin(a)*radius,1,.1,.02);}}
+ /* one packet per effect: the particles are spread over the area instead of placed one by one */
+ protected void ring(ParticleOptions particle,double radius,int count){if(level() instanceof ServerLevel server)server.sendParticles(particle,getX(),getY()+.2,getZ(),count,radius*.6,.15,radius*.6,.02);}
  @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers){
   var controller=new AnimationController<BossMob>(this,"main",3,state->state.setAndContinue(isDeadOrDying()?death():base(state.isMoving())));
   for(var name:triggers())controller.triggerableAnim(name,RawAnimation.begin().thenPlay(name));

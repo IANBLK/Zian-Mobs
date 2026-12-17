@@ -48,12 +48,12 @@ public final class Morghul extends BossMob {
  @Override protected void think(){
   var target=getTarget();var config=Tuning.attack(asset());
   if(target==null||!target.isAlive()||cooldown>0)return;
-  victim=target;double distance=distanceTo(target);boolean sight=hasLineOfSight(target);
+  victim=target;double distance=distanceTo(target);
   if(roarCd<=0&&distance<=config.roarRadius()&&!players(config.roarRadius()).isEmpty()){roarCd=config.roarCooldown();begin("abyss_roar");}
   else if(distance<=SLAM_RADIUS&&slamCd<=0&&random.nextInt(3)==0){slamCd=240;begin("ground_slam");}
   else if(distance<=config.radius())begin("claw_grab");
-  else if(sight&&distance>=6&&distance<=16&&shardCd<=0){shardCd=200;begin("shard_barrage");}
-  else if(sight&&distance>=6&&distance<=BEAM_RANGE&&beamCd<=0){beamCd=360;begin("core_beam");}
+  else if(distance>=6&&distance<=16&&shardCd<=0&&hasLineOfSight(target)){shardCd=200;begin("shard_barrage");}
+  else if(distance>=6&&distance<=BEAM_RANGE&&beamCd<=0&&hasLineOfSight(target)){beamCd=360;begin("core_beam");}
  }
  @Override protected void onAttackTick(String name,int tick){
   var config=Tuning.attack(asset());

@@ -130,7 +130,7 @@ public final class Zelvadia extends BossMob {
   if(st==AIR){if(breathCd<=0&&distance<=BREATH_RANGE&&target.getY()+3<=getY()&&hasLineOfSight(target)){breathCd=300;begin("ether_breath");}return;}
   if(st!=GROUND)return;
   if(roarCd<=0&&distance<=config.roarRadius()){roarCd=config.roarCooldown();begin("roar");}
-  else if(swipeCd<=0&&!players(SWIPE_RADIUS).isEmpty()&&random.nextInt(3)==0){swipeCd=160;begin("tail_swipe");}
+  else if(swipeCd<=0&&random.nextInt(3)==0&&!players(SWIPE_RADIUS).isEmpty()){swipeCd=160;begin("tail_swipe");}
   else if(distance<=config.radius())begin("bite");
   else if(airCd<=0&&random.nextInt(60)==0&&level().noCollision(this,getBoundingBox().move(0,5,0))){setState(TAKEOFF);playSound(SoundEvents.ENDER_DRAGON_FLAP,3,.7f);}
   else if(airCd<=0&&random.nextInt(60)==0)airCd=100;
