@@ -1,4 +1,5 @@
 package com.ianblk.zianmobs;
+import com.ianblk.zianmobs.core.ZelvadiaFlow;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +31,7 @@ import software.bernie.geckolib.animation.RawAnimation;
  */
 public final class Zelvadia extends BossMob {
  private static final EntityDataAccessor<Integer> STATE=SynchedEntityData.defineId(Zelvadia.class,EntityDataSerializers.INT);
- private static final int GROUND=0,SLEEP=1,WAKE=2,TAKEOFF=3,AIR=4,LANDING=5,DOWN_AIR=6,CRASH=7,STRUGGLE=8,GET_UP=9;
+ private static final int GROUND=ZelvadiaFlow.GROUND,SLEEP=ZelvadiaFlow.SLEEP,WAKE=ZelvadiaFlow.WAKE,TAKEOFF=ZelvadiaFlow.TAKEOFF,AIR=ZelvadiaFlow.AIR,LANDING=ZelvadiaFlow.LANDING,DOWN_AIR=ZelvadiaFlow.DOWN_AIR,CRASH=ZelvadiaFlow.CRASH,STRUGGLE=ZelvadiaFlow.STRUGGLE,GET_UP=ZelvadiaFlow.GET_UP;
  /* animation lengths in ticks; impacts from the keyframes: bite 0.55 s (Tuning windup), tail_swipe 0.6 s, roar 1.0 s, ether_breath 1.3-1.9 s */
  private static final Map<String,Integer> LENGTH=Map.of("bite",19,"tail_swipe",28,"roar",50,"ether_breath",47,"dodge_air",16);
  private static final int SWIPE_IMPACT=12,ROAR_IMPACT=20;
@@ -90,6 +91,8 @@ public final class Zelvadia extends BossMob {
  @Override protected void step(){
   if(airCd>0)airCd--;if(swipeCd>0)swipeCd--;if(roarCd>0)roarCd--;if(breathCd>0)breathCd--;if(dodgeCd>0)dodgeCd--;if(hurtAnimCd>0)hurtAnimCd--;
   int st=state();stateTicks++;var target=getTarget();
+  int next=ZelvadiaFlow.next(st,stateTicks,onGround(),target!=null&&target.isAlive(),airLimit,stuck);
+  if(next!=st){setState(next);st=next;switch(next){case AIR->{airLimit=300+random.nextInt(120);stuck=0;lastPos=position();}case CRASH->crash();case GROUND->{airCd=300+random.nextInt(200);noTarget=0;}default->{}}}
   boolean fly=st==TAKEOFF||st==AIR||st==LANDING;if(isNoGravity()!=fly)setNoGravity(fly);
   if(st==SLEEP||st==WAKE||st>=CRASH){getNavigation().stop();setDeltaMovement(0,getDeltaMovement().y,0);}
   switch(st){
@@ -98,22 +101,13 @@ public final class Zelvadia extends BossMob {
     else noTarget=0;
    }
    case SLEEP->{setTarget(null);if(level().getNearestPlayer(getX(),getY(),getZ(),16,true)!=null)setState(WAKE);}
-   case WAKE->{if(stateTicks>=54){setState(GROUND);noTarget=0;}}
-   case TAKEOFF->{setDeltaMovement(0,stateTicks>10?.14:0,0);if(stateTicks>=40){setState(AIR);airLimit=300+random.nextInt(120);stuck=0;lastPos=position();}}
+   case TAKEOFF->setDeltaMovement(0,stateTicks>10?.14:0,0);
    case AIR->air(target);
-   case LANDING->{
-    setDeltaMovement(getDeltaMovement().x*.8,onGround()?0:-.22,getDeltaMovement().z*.8);
-    if(onGround()&&stateTicks>=38||stateTicks>=160){setState(GROUND);airCd=300+random.nextInt(200);}
-   }
-   case DOWN_AIR->{if(onGround()||stateTicks>100){setState(CRASH);crash();}}
-   case CRASH->{if(stateTicks>=29)setState(STRUGGLE);}
-   case STRUGGLE->{if(stateTicks>=60)setState(GET_UP);}
-   case GET_UP->{if(stateTicks>=34){setState(GROUND);airCd=300;noTarget=0;}}
+   case LANDING->setDeltaMovement(getDeltaMovement().x*.8,onGround()?0:-.22,getDeltaMovement().z*.8);
    default->{}
   }
  }
  private void air(LivingEntity target){
-  if(target==null||!target.isAlive()||stateTicks>=airLimit||stuck>=100){setState(LANDING);return;}
   if(attack!=null)return;
   angle+=.04;
   var goal=new Vec3(target.getX()+Math.cos(angle)*4,target.getY()+7.5,target.getZ()+Math.sin(angle)*4);
