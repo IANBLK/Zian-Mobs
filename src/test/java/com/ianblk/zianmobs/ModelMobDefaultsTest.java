@@ -73,4 +73,10 @@ class ModelMobDefaultsTest{
   assertEquals(List.of("v1"),ModelMobDefaults.parseMarks("[\"v1\",null]"));
   for(var bad:List.of("","   ","null","{\"a\":1}","[\"v1\"","[1]","[[\"v1\"]]","nope"))assertThrows(IllegalArgumentException.class,()->ModelMobDefaults.parseMarks(bad),bad);
  }
+ @Test void bossWindupMustStayBelowTheAnimationLength(){
+  Tuning.requireWindup("morghul",59);Tuning.requireWindup("zelvadia",18);Tuning.requireWindup("oni_brute",100);
+  assertThrows(IllegalArgumentException.class,()->Tuning.requireWindup("morghul",60));
+  assertThrows(IllegalArgumentException.class,()->Tuning.requireWindup("zelvadia",19));
+  Tuning.BOSS.forEach((id,a)->assertTrue(a.windup()<=Tuning.BOSS_WINDUP_MAX.get(id)));
+ }
 }
