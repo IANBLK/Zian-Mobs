@@ -40,8 +40,8 @@ public final class Morghul extends BossMob {
   if(slamCd>0)slamCd--;if(shardCd>0)shardCd--;if(beamCd>0)beamCd--;if(roarCd>0)roarCd--;
   if(attack==null&&!enraged()&&getHealth()<=getMaxHealth()*.5f){
    /* permanent modifiers are saved with the entity, so the enrage survives a reload and never repeats */
-   getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(RAGE,.2,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-   getAttribute(Attributes.MOVEMENT_SPEED).addPermanentModifier(new AttributeModifier(RAGE,.2,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+   getAttribute(Attributes.ATTACK_DAMAGE).addOrReplacePermanentModifier(new AttributeModifier(RAGE,.2,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+   getAttribute(Attributes.MOVEMENT_SPEED).addOrReplacePermanentModifier(new AttributeModifier(RAGE,.2,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
    victim=getTarget();begin("enrage");
   }
  }
