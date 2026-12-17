@@ -962,6 +962,8 @@
   "item.zianmobs.succubus_spawn_egg": "Invocar Súcubo",
   "entity.zianmobs.dead_traveler_skeleton": "Esqueleto del Viajero Muerto",
   "item.zianmobs.dead_traveler_skeleton_spawn_egg": "Invocar Esqueleto del Viajero Muerto",
+  "entity.zianmobs.zelvadia": "Zelvadia",
+  "item.zianmobs.zelvadia_spawn_egg": "Invocar Zelvadia",
   "entity.zianmobs.frostmaw": "Frostmaw, Yeti Alfa",
   "item.zianmobs.frostmaw_spawn_egg": "Invocar Frostmaw, Yeti Alfa",
   "entity.zianmobs.morghul": "Morghul, Bestia del Abismo",
