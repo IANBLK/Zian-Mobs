@@ -971,5 +971,6 @@
   "lore.zianmobs.collection.nightfall": "✧ Relics of the Dusk",
   "lore.zianmobs.first.nightfall": "Forged where the night never ends.",
   "message.zianmobs.alert.models_not_seeded": "Zian Mobs: the Succubus and Dead Traveler Skeleton were not added because the limit of %s mobs was reached.",
+  "message.zianmobs.alert.seed_marks_corrupt": "Zian Mobs: model-mobs-seeded.json is damaged (%s). No mob templates were added this start and the file was left untouched; fix or delete it.",
   "message.zianmobs.alert.bosses_not_seeded": "Zian Mobs: Morghul, Frostmaw and Zelvadia were not added because the limit of %s mobs was reached."
 }

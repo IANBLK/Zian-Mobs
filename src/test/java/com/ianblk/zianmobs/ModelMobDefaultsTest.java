@@ -68,4 +68,9 @@ class ModelMobDefaultsTest{
   assertEquals(26,Tuning.attack("morghul").windup());assertEquals(21,Tuning.attack("frostmaw").windup());assertEquals(11,Tuning.attack("zelvadia").windup());
   assertEquals(5,Tuning.attack("dead_traveler_skeleton").windup());assertEquals(50,Tuning.attack("oni_brute").cooldown());
  }
+ @Test void damagedSeedMarkersAreRejectedAndNullsFiltered(){
+  assertEquals(List.of("v1","v2"),ModelMobDefaults.parseMarks("[\"v1\",\"v2\"]"));
+  assertEquals(List.of("v1"),ModelMobDefaults.parseMarks("[\"v1\",null]"));
+  for(var bad:List.of("","   ","null","{\"a\":1}","[\"v1\"","[1]","[[\"v1\"]]","nope"))assertThrows(IllegalArgumentException.class,()->ModelMobDefaults.parseMarks(bad),bad);
+ }
 }

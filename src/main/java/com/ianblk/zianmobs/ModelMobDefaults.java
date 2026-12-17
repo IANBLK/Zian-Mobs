@@ -23,6 +23,15 @@ final class ModelMobDefaults {
   bosses().forEach(seededMobs::putIfAbsent);
   return new Zones.Config(config.schema(),seededMobs,config.loot(),config.zones());
  }
+ /** Reads the seeding marker. Nulls are ignored; anything that is not a JSON array of strings (broken, empty, null) throws so the caller can fall back safely. */
+ static List<String> readMarks(java.nio.file.Path path)throws java.io.IOException{return parseMarks(java.nio.file.Files.readString(path));}
+ static List<String> parseMarks(String text){
+  com.google.gson.JsonElement root;try{root=com.google.gson.JsonParser.parseString(text);}catch(RuntimeException error){throw new IllegalArgumentException("JSON roto");}
+  if(!root.isJsonArray())throw new IllegalArgumentException("se esperaba una lista");
+  var marks=new ArrayList<String>();
+  for(var item:root.getAsJsonArray()){if(item.isJsonNull())continue;if(!item.isJsonPrimitive()||!item.getAsJsonPrimitive().isString())throw new IllegalArgumentException("marca no válida");marks.add(item.getAsString());}
+  return marks;
+ }
  static Map<String,MobSpec> bosses(){
   var mobs=new LinkedHashMap<String,MobSpec>();
   mobs.put("morghul",new MobSpec("morghul","Morghul, Bestia del Abismo","zianmobs:morghul",600,14,10,0,.9,List.of(),Map.of(),"",true));

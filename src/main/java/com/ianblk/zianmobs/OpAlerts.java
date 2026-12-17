@@ -15,6 +15,7 @@ public final class OpAlerts {
  static boolean isOp(ServerPlayer p){return com.ianblk.zianmobs.permission.MobsPermissions.allows(p,"admin");}
  private static final Map<String,String> FALLBACK=Map.of(
   "message.zianmobs.alert.models_not_seeded","Zian Mobs: no se añadieron el Súcubo ni el Esqueleto del Viajero Muerto porque se alcanzó el límite de %s mobs.",
+  "message.zianmobs.alert.seed_marks_corrupt","Zian Mobs: model-mobs-seeded.json está dañado (%s). No se añadieron plantillas de mobs en este arranque y el archivo no se tocó; corrígelo o bórralo.",
   "message.zianmobs.alert.bosses_not_seeded","Zian Mobs: no se añadieron Morghul, Frostmaw ni Zelvadia porque se alcanzó el límite de %s mobs.",
   "message.zianmobs.alert.zones_unavailable","Zian Mobs: las zonas están desactivadas (%s). Revisa el registro del servidor; los archivos se conservaron.",
   "message.zianmobs.alert.journal_full","Zian Mobs: el diario de premios no admite más reclamaciones (%s). Los objetos de los mobs no se borran hasta que se resuelva.",
