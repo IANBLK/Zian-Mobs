@@ -26,6 +26,13 @@ type="required"
 versionRange="[4.9.3,5)"
 side="BOTH"
 
+[[dependencies.zianmobs]]
+modId="ziancore"
+type="required"
+versionRange="[1.0.0,)"
+ordering="NONE"
+side="BOTH"
+
 [[mixins]]
 config="zianmobs.wings.mixins.json"
 

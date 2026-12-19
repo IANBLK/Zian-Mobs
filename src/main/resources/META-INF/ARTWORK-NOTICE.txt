@@ -20,6 +20,6 @@ Artwork acknowledgements:
 - Snowbone: PixelBarrel / Vanilla Story, original model, textures and animation clips; native behavior adaptation.
 - Combat NPC skins: supplied by the project maintainer; original creators retain their rights.
 
-GeckoLib is a separate required dependency and is not bundled. The bundled SQLite JDBC library retains its own license notices included inside its JAR.
+GeckoLib is a separate required dependency and is not bundled. SQLite is provided by Zian Core, a separate required dependency.
 
 Shadow Magic Material by Chiaki Haruma. Original textures and animation metadata retained unchanged; third-party artwork is not licensed under the project MIT code license.

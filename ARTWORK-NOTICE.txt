@@ -21,6 +21,6 @@ Artwork acknowledgements:
 - Combat NPC skins: supplied by the project maintainer; original creators retain their rights.
 - Blockbench Workshop models (blockbenchworkshop.com), Workshop Standard License v3: Duskfang Sword, Grimhew Axe, Gravedigger Pickaxe, Voidpiercer Spear, Nightfall Bow, Dreadbolt Crossbow, Succubus, Dead Traveler (Skeleton), Frostmaw and Zelvadia. Only exported game files are included, not the source .bbmodel files.
 
-GeckoLib is a separate required dependency and is not bundled. The bundled SQLite JDBC library retains its own license notices included inside its JAR.
+GeckoLib is a separate required dependency and is not bundled. SQLite is provided by Zian Core, a separate required dependency.
 
 Shadow Magic Material by Chiaki Haruma. Original textures and animation metadata retained unchanged; third-party artwork is not licensed under the project MIT code license.
