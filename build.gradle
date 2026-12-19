@@ -3,7 +3,7 @@ group='com.ianblk.zianmobs'
 version=mod_version
 base { archivesName='zianmobs' }
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)
-repositories { mavenCentral(); maven { url='https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' } }
+repositories { mavenCentral(); maven { url "https://cursemaven.com"; content { includeGroup "curse.maven" } }; maven { url='https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' } }
 neoForge {
  version='21.1.267'
  accessTransformers.from(file('src/main/resources/META-INF/accesstransformer.cfg'))
@@ -24,9 +24,7 @@ tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8' }
 tasks.named('processResources') { inputs.property('mod_version',mod_version); filesMatching('META-INF/neoforge.mods.toml') { expand(mod_version:mod_version) } }
 tasks.named('jar') { from('LICENSE') { into 'META-INF' } }
 
-configurations { sqliteBundled { transitive = false } }
-dependencies { if(project.hasProperty("sqliteJdbcJar")) sqliteBundled files(project.property("sqliteJdbcJar")); else sqliteBundled "org.xerial:sqlite-jdbc:3.53.4.0" }
-tasks.named("processResources") { from(configurations.sqliteBundled) { into "META-INF/zian-libraries"; rename { "sqlite-jdbc.jar" } } }
+dependencies { runtimeOnly "curse.maven:zian-core-1883399:10400519"; testRuntimeOnly "curse.maven:zian-core-1883399:10400519" }
 
 // Minecraft can halt normally after a test failure. Require the explicit harness receipt.
 tasks.named('runMobsSmoke') { doFirst { project.delete(project.file((project.findProperty('smokeDir') ?: 'build/mobs-smoke')+'/world/smoke-result.txt')) }; doLast {
