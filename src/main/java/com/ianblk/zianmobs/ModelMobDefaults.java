@@ -24,7 +24,7 @@ final class ModelMobDefaults {
   return new Zones.Config(config.schema(),seededMobs,config.loot(),config.zones());
  }
  /** Reads the seeding marker. Nulls are ignored; anything that is not a JSON array of strings (broken, empty, null) throws so the caller can fall back safely. */
- static List<String> readMarks(java.nio.file.Path path)throws java.io.IOException{return parseMarks(java.nio.file.Files.readString(path));}
+ static List<String> readMarks(java.nio.file.Path path)throws java.io.IOException{return parseMarks(com.ianblk.zianmobs.storage.StorageFiles.readString(path));}
  static List<String> parseMarks(String text){
   com.google.gson.JsonElement root;try{root=com.google.gson.JsonParser.parseString(text);}catch(RuntimeException error){throw new IllegalArgumentException("JSON roto");}
   if(!root.isJsonArray())throw new IllegalArgumentException("se esperaba una lista");
