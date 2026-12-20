@@ -126,7 +126,7 @@ public final class MobsStats {
    .then(Commands.literal("holograma")
     .then(Commands.literal("poner").requires(s->MobsPermissions.allows(s,"admin.stats")).then(Commands.argument("categoria",StringArgumentType.word()).suggests((c,b)->suggestCategories(b)).executes(c->guard(c.getSource(),()->place(c.getSource().getPlayerOrException(),category(c),null)))
      .then(Commands.argument("nombre",StringArgumentType.word()).executes(c->guard(c.getSource(),()->place(c.getSource().getPlayerOrException(),category(c),StringArgumentType.getString(c,"nombre")))))))
-    .then(Commands.literal("quitar").requires(s->MobsPermissions.allows(s,"admin.stats")).executes(c->guard(c.getSource(),()->unplace(c.getSource().getPlayerOrException(),nearest(c.getSource().getPlayerOrException()))))
+    .then(Commands.literal("quitar").requires(s->MobsPermissions.allows(s,"admin.stats")).executes(c->guard(c.getSource(),()->askRemove(c.getSource().getPlayerOrException(),nearest(c.getSource().getPlayerOrException()))))
      .then(holoArg().executes(c->guard(c.getSource(),()->askRemove(c.getSource().getPlayerOrException(),named(c)))).then(Commands.literal("confirmar").executes(c->guard(c.getSource(),()->unplace(c.getSource().getPlayerOrException(),named(c)))))))
     .then(Commands.literal("mover").requires(s->MobsPermissions.allows(s,"admin.stats")).executes(c->guard(c.getSource(),()->move(c.getSource().getPlayerOrException(),nearest(c.getSource().getPlayerOrException()))))
      .then(holoArg().executes(c->guard(c.getSource(),()->move(c.getSource().getPlayerOrException(),named(c))))))
