@@ -1,35 +1,46 @@
 # Zian Mobs
 
-**Requires Zian Core** (`ziancore`) on client and server. / **Requiere Zian Core** en cliente y servidor.
+Animated creatures, bosses, wave zones, durable rewards and companions, all configured in game. / Criaturas animadas, jefes, zonas con oleadas, recompensas que no se pierden y compañeros, todo configurado en el juego.
 
-**Language notice:** The current in-game interface, preset dialogues and administrator messages are primarily Spanish. English localization is incomplete. The English guide explains the controls and includes their Spanish button names. Changing Minecraft to English does not translate administrator-written NPC names, dialogues or configuration text.
+## 📖 Guide / Guía
 
-[English user and administrator guide](https://github.com/IANBLK/Zian-Mobs/blob/main/docs/GUIDE.md) · [Guía en español](https://github.com/IANBLK/Zian-Mobs/blob/main/docs/GUIA_ES.md)
+**Full guide with installation, commands, permissions and configuration:** [English](https://ianblk.github.io/Zian-Docs/en/mobs/) · [Español](https://ianblk.github.io/Zian-Docs/mobs/)
 
-## Dungeon configuration moved to Zian Mobs / Configuración de dungeons trasladada
+All Zian mods: [ianblk.github.io/Zian-Docs/en](https://ianblk.github.io/Zian-Docs/en/) · [ianblk.github.io/Zian-Docs](https://ianblk.github.io/Zian-Docs/)
 
-Dungeon zones, mobs, bosses, waves, encounters and mob/boss loot tables have moved from **Zian Manager to Zian Mobs**. Configure combat in Zian Mobs. Manager retains chest loot, vaults, NPCs/trades, entrances and world time limits. For existing Manager definitions, use the guarded import preview in Mobs after backing up the world; pending delivery receipts are not moved.
+## What it does
 
-La configuración de zonas de dungeon, mobs, jefes, oleadas, encuentros y tablas de loot de mobs/jefes pasó de **Zian Manager a Zian Mobs**. Las definiciones antiguas se conservan para importarlas con la vista previa protegida de Mobs; respalda el mundo antes y no elimines los datos antiguos. Los recibos de entregas pendientes no se trasladan.
+- **Mobs, bosses and combat NPCs:** templates with health, damage, armor, size, effects, equipment, abilities and boss bars.
+- **Zones and encounters:** pick a region and a mob group, set 1–16 waves (groups scale with the number of players) and an optional final boss. The advanced editor orders, inserts and removes stages.
+- **Personal rewards:** weighted loot tables delivered to each player, with persistent delivery records, a pending-rewards view (`/zianmobs pending`) and admin review of uncertain deliveries.
+- **Companions:** a collection of 29 companions that an administrator unlocks and players summon, heal, upgrade and rename.
+- **Ranking (Top)** with holograms, seasons and per-player statistics, plus animated fantasy equipment.
+- **Nothing starts by itself:** no encounters or natural spawns until you create and enable a zone.
+- Combat definitions from old Zian Manager versions can be imported with a guarded preview. Optional SQLite storage through Zian Core.
 
-Create animated creatures, bosses and dungeon encounters through native in-game menus. Includes fantasy equipment and a personal collection of 29 companions. No encounters or natural spawning are enabled automatically.
+## Requirements
 
-## Custom enemies and combat rewards
-Configure hostile creatures and combat NPCs, attributes, equipment, abilities, boss bars and personal mob/boss reward tables. Entity selectors focus on dungeon-suitable mobs and included custom models. Rewards use persistent delivery records, a personal pending-rewards view and administrative review of uncertain operations.
+Install on **client and server**:
 
-## Simple zones, optional bosses
-Choose a center floor block, set the region and select the mob group once. Repeat it for 1–16 waves, with automatic group scaling: 1–3 mobs initially, two more per additional player and a maximum of eight. Configure time between waves and zone reuse separately. Add a final boss when desired. The advanced encounter editor can order, insert and remove wave/boss stages, including boss-first encounters.
+| | Version |
+|---|---|
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1.268 (21.1.259 or newer) |
+| Java | 21 |
+| GeckoLib | 4.9.6 (4.9.3 or newer 4.x) |
+| **Zian Core** | 1.0.0 or newer (required) |
 
-Use safe area spawning or saved points inside the chosen region. The center marker and wireframe reflect that region. Safe slabs and one-block suspended platforms work without a deep floor. Zone setup does not build a dungeon or generate a world for you.
+Zian Manager, Cobblemon, MythicMobs and ModelEngine are **not** required.
 
-## Companions and equipment
-Unlock, summon, recall, heal and upgrade companions from the collection/refuge menu. One active companion per owner, persistent health and revival timers. Owners can set a free personal name of up to 32 Unicode characters and reset it later; names survive reconnects and restarts without resetting stats or health. Equipment includes animated fantasy weapons, defensive tools and cooldown-based abilities.
+**Language notice:** most in-game texts are written in Spanish first; English translations exist, but names and texts written by the administrator are never translated.
 
-## Installation and commands
-Minecraft 1.21.1, Java 21, NeoForge 21.1.259+ for Minecraft 1.21.1, and GeckoLib 4.9.3–4.x on client and server. Zian Manager, Cobblemon, MythicMobs and ModelEngine are not required. Administrators open /zianmobs; players can consult /zianmobs pending and use their companion menu. Back up the world before updates or guarded Manager imports. Import previews avoid overwriting IDs and do not move pending delivery receipts.
+## Español
 
-## License and artwork
-Original code uses MIT; third-party art remains under its separate notices and permissions. The maintainer identifies https://es.namemc.com/ as the source of the 27 additional NPC skins and states they are publicly distributed. This does not attribute authorship to NameMC or Zian and does not relicense those skins as MIT. GeckoLib is a separate required dependency; SQLite comes from Zian Core.
+- **Mobs, jefes y NPC de combate** con plantillas; **zonas con 1 a 16 oleadas** y jefe final opcional; **recompensas personales** con registro de entregas pendientes.
+- **29 compañeros** que el jugador invoca, cura, mejora y renombra; **ranking (Top)** con hologramas y temporadas; equipamiento de fantasía animado.
+- Nada aparece solo: hasta que creas y activas una zona, no pasa nada.
+- Requisitos: Minecraft 1.21.1, NeoForge 21.1.268, Java 21, GeckoLib 4.9.6 y **Zian Core**, en cliente y servidor.
+- **Guía completa:** [ianblk.github.io/Zian-Docs/mobs](https://ianblk.github.io/Zian-Docs/mobs/)
 
 ## Latest update — 0.4.1
 
@@ -78,6 +89,6 @@ Example: `/zianmobs companion grant Steve cubee_fire 3600` unlocks Ascua for one
 
 
 
-[Spanish guide](https://github.com/IANBLK/Zian-Mobs/blob/main/docs/GUIA_ES.md) · [Issues](https://github.com/IANBLK/Zian-Mobs/issues)
+[Guide (English)](https://ianblk.github.io/Zian-Docs/en/mobs/) · [Guía (español)](https://ianblk.github.io/Zian-Docs/mobs/) · [Issues](https://github.com/IANBLK/Zian-Mobs/issues)
 
 ![Flying companion](https://raw.githubusercontent.com/IANBLK/Zian-Mobs/v0.2.0/docs/images/vuelo-ascua.png)
