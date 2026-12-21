@@ -974,5 +974,8 @@
   "ui.zianmobs.c6c590399334": "Ticks hasta el golpe; máximo %s para este jefe",
   "message.zianmobs.alert.models_not_seeded": "Zian Mobs: no se añadieron el Súcubo ni el Esqueleto del Viajero Muerto porque se alcanzó el límite de %s mobs.",
   "message.zianmobs.alert.seed_marks_corrupt": "Zian Mobs: model-mobs-seeded.json está dañado (%s). No se añadieron plantillas de mobs en este arranque y el archivo no se tocó; corrígelo o bórralo.",
-  "message.zianmobs.alert.bosses_not_seeded": "Zian Mobs: no se añadieron Frostmaw ni Zelvadia porque se alcanzó el límite de %s mobs."
+  "message.zianmobs.alert.bosses_not_seeded": "Zian Mobs: no se añadieron Frostmaw ni Zelvadia porque se alcanzó el límite de %s mobs.",
+  "command.zianmobs.storage.unavailable": "Almacenamiento no disponible",
+  "command.zianmobs.storage.retention": "Retención guardada para %s. La limpieza se ejecuta con el servidor detenido y respaldo.",
+  "command.zianmobs.storage.config_failed": "No se pudo guardar la configuración de almacenamiento. Revisa que SQLite esté activado."
 }

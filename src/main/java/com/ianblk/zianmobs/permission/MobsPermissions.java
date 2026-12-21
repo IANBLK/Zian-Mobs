@@ -4,9 +4,11 @@ import net.minecraft.server.level.ServerPlayer;
 public final class MobsPermissions {
  private MobsPermissions(){}
  public static boolean allows(ServerPlayer p,String action){return allows(p.createCommandSourceStack(),action);}
- public static boolean allows(CommandSourceStack source,String action){
-  if(source.getPlayer()==null)return source.hasPermission(2);
-  return decide(action,node->LuckPermsLookup.lookup(source.getPlayer(),node),node->LuckPermsLookup.lookupExact(source.getPlayer(),node),()->source.hasPermission(2));
+ public static boolean allows(CommandSourceStack source,String action){return allows(source,action,2);}
+ /** Igual, pero sin LuckPerms hace falta OP de este nivel (el almacenamiento pide 3). */
+ public static boolean allows(CommandSourceStack source,String action,int opLevel){
+  if(source.getPlayer()==null)return source.hasPermission(opLevel);
+  return decide(action,node->LuckPermsLookup.lookup(source.getPlayer(),node),node->LuckPermsLookup.lookupExact(source.getPlayer(),node),()->source.hasPermission(opLevel));
  }
  interface Lookup{LuckPermsLookup.Decision get(String node)throws Exception;}
  static boolean decide(String action,Lookup plain,java.util.function.BooleanSupplier op){return decide(action,plain,plain,op);}
