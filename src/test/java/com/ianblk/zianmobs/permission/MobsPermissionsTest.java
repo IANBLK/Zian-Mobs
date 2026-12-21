@@ -65,4 +65,9 @@ class MobsPermissionsTest {
     @Test void wildcardStillAllowsNonAdminNodes() {
         assertTrue(wild("companions.manage", false));
     }
+    @Test void storageNodeIsAdminAndNeedsOpWithoutLuckPerms() {
+        assertFalse(d("admin.storage", Map.of(), false));
+        assertTrue(d("admin.storage", Map.of("zianmobs.admin.storage", Decision.TRUE), false));
+        assertFalse(d("admin.storage", Map.of("zianmobs.admin.storage", Decision.FALSE), true));
+    }
 }
