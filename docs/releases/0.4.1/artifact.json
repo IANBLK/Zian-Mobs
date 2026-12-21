@@ -1,0 +1,38 @@
+{
+  "name": "Zian Mobs",
+  "projectId": 1747525,
+  "version": "0.4.1",
+  "jar": "zianmobs-0.4.1.jar",
+  "sha256": "294d584c6da7d21305593a57bd1f0a3265e095fe817d2036d6d324c51e8ed738",
+  "dependencies": {
+    "zianmobs": [
+      {
+        "modId": "minecraft",
+        "type": "required",
+        "versionRange": "[1.21.1]",
+        "side": "BOTH"
+      },
+      {
+        "modId": "neoforge",
+        "type": "required",
+        "versionRange": "[21.1.259,)",
+        "side": "BOTH"
+      },
+      {
+        "modId": "geckolib",
+        "type": "required",
+        "versionRange": "[4.9.3,5)",
+        "side": "BOTH"
+      },
+      {
+        "modId": "ziancore",
+        "type": "required",
+        "versionRange": "[1.0.0,)",
+        "ordering": "NONE",
+        "side": "BOTH"
+      }
+    ]
+  },
+  "license": "MIT (code); third-party artwork retains its original licenses — see META-INF/ARTWORK-NOTICE.txt",
+  "uploaded": false
+}
