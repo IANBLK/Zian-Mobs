@@ -40,6 +40,6 @@ public final class StorageHooks {
     c.getSource().sendSuccess(()->Component.translatableWithFallback("command.zianmobs.storage.retention","Retención guardada para %s. La limpieza se ejecuta con el servidor detenido y respaldo.",StorageFiles.MOD).withStyle(ChatFormatting.GREEN),false);return 1;
    }catch(Exception error){c.getSource().sendFailure(Component.translatableWithFallback("command.zianmobs.storage.config_failed","No se pudo guardar la configuración de almacenamiento. Revisa que SQLite esté activado.").withStyle(ChatFormatting.RED));return 0;}
   }))));
-  event.getDispatcher().register(Commands.literal("zianstorage").requires(StorageHooks::allowed).then(command));
+  event.getDispatcher().register(Commands.literal("zianstorage").requires(source->{var node=event.getDispatcher().getRoot().getChild("zianstorage");return node!=null&&node.getChildren().stream().anyMatch(child->child.canUse(source));}).then(command));
  }
 }
